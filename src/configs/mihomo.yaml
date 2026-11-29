@@ -63,8 +63,7 @@ proxy-groups:
 
   - name: "🛡️ 亚太 Fallback"
     proxies:
-      $insert-before:
-        "✈️ 吹雪云 亚太": ["✈️ oixCloud Optimized 亚太"]
+      $append: ["✈️ oixCloud Optimized 亚太"]
 
   - name: "♊ Gemini"
     use: *oix_provider

@@ -107,7 +107,11 @@ https://github.com/chiyuchia/proxy-config/releases/latest/download/dialer-proxy.
 
 中转与重命名脚本共用名称地区识别逻辑，支持地区代码（如 `US`、`us`）、中文名、英文名、国旗和已有城市别名；不根据服务器地址或订阅名推断地区，也不联网查询。符合条件节点的已有 `dialer-proxy` 会被覆盖，原节点名称、顺序及其他字段保留。
 
-`🛡️ 亚太中转` 首选的 `🛡️ 亚太 Fallback` 按 oixCloud Optimized 亚太 → 吹雪云亚太 → 良心云亚太回退，每 60 秒检查，Stash 跳过 oixCloud。亚太包含 HK、SG、JP、TW；各机场沿用现有线路和协议限制，见[节点与代理组](CONTRIBUTING.md#节点与代理组)。机场亚太组使用 Cloudflare 204 地址及原有测速参数。
+`🚀 节点选择` 使用手动选择的出口。两端模板都将菜单候选的测速间隔设为 10 分钟，期望状态码设为 204。Mihomo 只把 Cloudflare 返回 HTTP 204 的探测记为成功。
+
+`🛡️ 亚太中转` 默认使用 `🛡️ 亚太 Fallback`。父组的探测间隔为 30 秒。Mihomo 通过各子组当前选中的出口探测 Cloudflare 204，按吹雪云亚太 → 良心云亚太 → oixCloud Optimized 亚太的顺序选择首个可用子组。Stash 仅使用前两个子组。
+
+吹雪云和良心云的亚太子组每 60 秒检查各自的候选节点。Mihomo 的 oixCloud provider 单独调度其节点的健康检查。亚太包含 HK、SG、JP、TW，各机场的线路和协议限制见[节点与代理组](CONTRIBUTING.md#节点与代理组)。
 
 自建节点保留原名，不经过重命名脚本：
 

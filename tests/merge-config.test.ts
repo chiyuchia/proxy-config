@@ -480,6 +480,7 @@ test('live profiles share group definitions and menu order except for the Mihomo
         const chuxue = proxies.indexOf(`✈️ 吹雪云${suffix}`);
         if (chuxue === -1) continue;
         assert.equal(proxies[chuxue + 1], `✈️ 良心云${suffix}`, `${name}: 吹雪云 precedes 良心云`);
+        if (name === '🛡️ 亚太 Fallback') continue;
         for (const airport of ['oixCloud Optimized', 'oixCloud Edge']) {
           const other = proxies.indexOf(`✈️ ${airport}${suffix}`);
           assert.ok(other < chuxue, `${name}: ${airport}${suffix} precedes 吹雪云${suffix}`);
@@ -507,6 +508,9 @@ test('the same injected nodes produce matching group members in both live profil
   assert.deepEqual(sharedGroups(stash), sharedGroups(mihomo));
   for (const config of [mihomo, stash]) {
     assertOriginalNodesPreserved(config, proxies);
+    const selector = config['proxy-groups'].find(({ name }) => name === '🚀 节点选择')!;
+    assert.equal(selector.interval, 600);
+    assert.equal(selector['expected-status'], 204);
     for (const [name, expected] of [
       ['✈️ oixCloud Edge', ['oixCloud Edge HK']],
       ['✈️ 吹雪云', ['吹雪云 HK 电信']],
@@ -598,18 +602,19 @@ test('both built templates work with the existing airport and transit node filte
       assert.equal(group.interval, 60);
       assert.deepEqual(plain(group.proxies), members, `${client}: ${name}`);
     }
-    const fallback = result['proxy-groups'].find(({ name }) => name === '🛡️ 亚太 Fallback')!;
     assert.deepEqual(
       plain(result['proxy-groups'].find(({ name }) => name === '✈️ 吹雪云')!.proxies),
       [...chuxueAsiaNodes, ...chuxueOtherNodes].map(({ name }) => name),
       `${client}: the ordinary airport group retains all 吹雪云 nodes`,
     );
+    const fallback = result['proxy-groups'].find(({ name }) => name === '🛡️ 亚太 Fallback')!;
+    assert.equal(fallback.interval, 30);
     assert.deepEqual(
       plain(fallback.proxies),
       [
-        ...(client === 'mihomo' ? ['✈️ oixCloud Optimized 亚太'] : []),
         '✈️ 吹雪云 亚太',
         '✈️ 良心云 亚太',
+        ...(client === 'mihomo' ? ['✈️ oixCloud Optimized 亚太'] : []),
       ],
       `${client}: fallback retains only its ordered airport groups after node injection`,
     );
@@ -617,6 +622,7 @@ test('both built templates work with the existing airport and transit node filte
       const optimizedAsia = result['proxy-groups'].find(
         ({ name }) => name === '✈️ oixCloud Optimized 亚太',
       )!;
+      assert.equal(optimizedAsia.interval, 60);
       assert.deepEqual(plain(optimizedAsia.proxies), optimizedAsiaNames);
       assert.deepEqual(plain(optimizedAsia.use), ['oixCloud']);
     }

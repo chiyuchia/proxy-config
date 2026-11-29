@@ -57,8 +57,9 @@ proxy-groups:
       members:
         mode: append
     type: select
-    interval: 300
+    interval: 600
     url: "https://cp.cloudflare.com/generate_204"
+    expected-status: 204
     proxies:
       - "🏝️ 精品节点"
       - "🇭🇰 香港节点"
@@ -99,7 +100,7 @@ proxy-groups:
         mode: manual
     type: fallback
     url: "https://cp.cloudflare.com/generate_204"
-    interval: 60
+    interval: 30
     timeout: 5000
     lazy: false
     max-failed-times: 3
