@@ -109,7 +109,7 @@ https://github.com/chiyuchia/proxy-config/releases/latest/download/dialer-proxy.
 
 `🚀 节点选择` 使用手动选择的出口。两端模板都将菜单候选的测速间隔设为 10 分钟，期望状态码设为 204。Mihomo 只把 Cloudflare 返回 HTTP 204 的探测记为成功。
 
-`🛡️ 亚太中转` 默认使用 `🛡️ 亚太 Fallback`。父组的探测间隔为 30 秒。Mihomo 通过各子组当前选中的出口探测 Cloudflare 204，按吹雪云亚太 → 良心云亚太 → oixCloud Optimized 亚太的顺序选择首个可用子组。Stash 仅使用前两个子组。
+`🛡️ 亚太中转` 默认使用 `🛡️ 亚太 Fallback`。父组的探测间隔为 30 秒。Mihomo 通过各子组当前选中的出口探测 Cloudflare 204，按 oixCloud Optimized 亚太 → 吹雪云亚太 → 良心云亚太的顺序选择首个可用子组。Stash 优先使用吹雪云亚太，回退到良心云亚太。
 
 吹雪云和良心云的亚太子组每 60 秒检查各自的候选节点。Mihomo 的 oixCloud provider 单独调度其节点的健康检查。亚太包含 HK、SG、JP、TW，各机场的线路和协议限制见[节点与代理组](CONTRIBUTING.md#节点与代理组)。
 
