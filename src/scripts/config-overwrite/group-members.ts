@@ -173,7 +173,9 @@ export function updateGroupMembers(
     const policy = policies[index];
     if (policy.mode === 'manual') return [];
     const candidates = allProxies.filter((proxy) => matchesPolicy(proxy, policy));
-    const names = matchingProxyNames(group, candidates);
+    const names = policy.filterProviderOnly
+      ? candidates.map(({ name }) => name)
+      : matchingProxyNames(group, candidates);
     if (policy.priority === undefined) return names;
     for (const name of names) {
       priorities.set(name, Math.min(priorities.get(name) ?? Infinity, policy.priority));

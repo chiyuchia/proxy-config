@@ -7,9 +7,12 @@ proxy-providers:
   oixCloud:
     type: file
     path: ./proxy_provider/oixCloud
+    override:
+      # 部分 Edge 只标注运营商，按线路类型排除可作中转入口的节点。
+      override-expr:
+        - '(select(.name | test("(?i)\\b(Fusion|IXP|CIA|GIA)\\b") | not) | .dialer-proxy) = "🛡️ 亚太中转"'
 
-# 托管 Fusion 由内核提供，排除同一订阅注入的第三方副本。
-x-substore-exclude-filter: '(?:^|\s)oixCloud Fusion$'
+x-substore-exclude-filter: '(?:^|\s)oixCloud (?:Edge|Fusion)(?:\s|$)'
 
 # DNS 的共有项在 base.yaml，以下仅保留 Mihomo 差异。
 dns:
@@ -53,16 +56,18 @@ proxy-groups:
         "✈️ oixCloud Edge": &oix_optimized ["✈️ oixCloud Optimized"]
 
   - name: "🛡️ 亚太中转"
-    use: *oix_provider
-    proxies:
-      $insert-before:
-        "✈️ 吹雪云 亚太": *oix_optimized
+    <<: &oix_relay
+      use: *oix_provider
+      filter: '(?i)\b(?:Fusion|IXP|CIA|GIA)\b'
+      x-substore:
+        members:
+          filter-provider-only: true
+      proxies:
+        $insert-before:
+          "✈️ 吹雪云": *oix_optimized
 
   - name: "🛡️ 美西中转"
-    use: *oix_provider
-    proxies:
-      $insert-before:
-        "✈️ 吹雪云": *oix_optimized
+    <<: *oix_relay
 
   - name: "🛡️ 亚太 Fallback"
     proxies:
@@ -207,7 +212,7 @@ proxy-groups:
     use: *oix_provider
 
   - name: "✈️ oixCloud Fusion 亚太"
-    <<: &fusion_provider
+    <<: &managed_group
       use: *oix_provider
       proxies: []
       x-substore:
@@ -216,8 +221,12 @@ proxy-groups:
     filter: '(?i)^(?=.*\bFusion\b)(?=.*(?:\b(?:HK|SG|JP|TW)\b|香港|新加坡|日本|台湾|台灣|Hong\s*Kong|Singapore|Japan|Taiwan|🇭🇰|🇸🇬|🇯🇵|🇹🇼)).*'
 
   - name: "✈️ oixCloud Fusion"
-    <<: *fusion_provider
+    <<: *managed_group
     filter: '(?i)\bFusion\b'
+
+  - name: "✈️ oixCloud Edge"
+    <<: *managed_group
+    filter: '(?i)^(?!.*\b(?:Fusion|IXP|CIA|GIA)\b).+'
 
   - name: "✈️ oixCloud Optimized"
     x-substore:

@@ -68,13 +68,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "🏝️ 精品节点"
     x-substore:
@@ -91,12 +91,12 @@ proxy-groups:
     type: select
     proxies:
       - "🛡️ 亚太 Fallback"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "🛡️ 亚太 Fallback"
     x-substore:
@@ -122,12 +122,12 @@ proxy-groups:
         exclude-dialer: true
     type: select
     proxies:
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "♊ Gemini"
     x-substore:
@@ -143,13 +143,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "💬 Ai平台"
     x-substore:
@@ -165,13 +165,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "🍎 Apple Push"
     x-substore:
@@ -187,13 +187,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
       - DIRECT
 
   - name: "🎥 奈飞视频"
@@ -210,13 +210,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "📹 油管视频"
     x-substore:
@@ -232,13 +232,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "📼 EMBY"
     x-substore:
@@ -254,13 +254,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "📲 电报消息"
     x-substore:
@@ -276,13 +276,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "🐙 Github"
     x-substore:
@@ -298,13 +298,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "🍎 Apple"
     x-substore:
@@ -321,13 +321,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "Ⓜ️ Microsoft"
     x-substore:
@@ -343,13 +343,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "📢 Google"
     x-substore:
@@ -365,13 +365,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "📺 国内媒体"
     x-substore:
@@ -388,13 +388,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "🌍 国外媒体"
     x-substore:
@@ -410,13 +410,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
       - DIRECT
 
   - name: "🎮 游戏平台"
@@ -434,13 +434,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "👛 Paypal"
     x-substore:
@@ -456,13 +456,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "💰 加密货币"
     x-substore:
@@ -478,13 +478,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "🐟 漏网之鱼"
     x-substore:
@@ -501,13 +501,13 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
-      - "✈️ oixCloud Fusion 亚太"
       - "✈️ oixCloud Fusion"
-      - "✈️ 吹雪云 亚太"
-      - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
       - "✈️ 吹雪云"
       - "✈️ 良心云"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
 
   - name: "🇭🇰 香港节点"
     x-substore:
@@ -551,27 +551,13 @@ proxy-groups:
     type: select
     filter: "^(?!.*(港|HK|hk|Hong Kong|HongKong|hongkong|美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States|UnitedStates|🇺🇲|新加坡|坡|狮城|SG|Singapore|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan|台|新北|彰化|TW|Taiwan)).*"
 
-  - name: "✈️ oixCloud Fusion 亚太"
+  - name: "✈️ oixCloud Fusion"
     x-substore: &fusion_source
       members:
         mode: replace
         exclude-dialer: true
         omit-empty: true
         priority: 1
-    # 公共测速参数在此定义，后续测速组通过 YAML 合并键复用。
-    <<: &url_test_defaults
-      type: url-test
-      url: "https://cp.cloudflare.com/generate_204"
-      interval: 60
-      timeout: 5000
-      lazy: false
-      tolerance: 100 # 延迟改善超过 100 ms 再切换，减少小幅波动导致的频繁换点。
-      max-failed-times: 3
-      expected-status: 204
-    filter: '(?i)^(?=.*oixCloud Fusion)(?=.*(?:^|\s)(?:HK|SG|JP|TW)(?:\s|-|$)).*'
-
-  - name: "✈️ oixCloud Fusion"
-    x-substore: *fusion_source
     type: select
     filter: "(oixCloud Fusion)"
 
@@ -598,6 +584,20 @@ proxy-groups:
         priority: 2
     type: select
     filter: "(良心云)"
+
+  - name: "✈️ oixCloud Fusion 亚太"
+    x-substore: *fusion_source
+    # 公共测速参数在此定义，后续测速组通过 YAML 合并键复用。
+    <<: &url_test_defaults
+      type: url-test
+      url: "https://cp.cloudflare.com/generate_204"
+      interval: 60
+      timeout: 5000
+      lazy: false
+      tolerance: 100 # 延迟改善超过 100 ms 再切换，减少小幅波动导致的频繁换点。
+      max-failed-times: 3
+      expected-status: 204
+    filter: '(?i)^(?=.*oixCloud Fusion)(?=.*(?:^|\s)(?:HK|SG|JP|TW)(?:\s|-|$)).*'
 
   - name: "✈️ 吹雪云 亚太"
     x-substore:

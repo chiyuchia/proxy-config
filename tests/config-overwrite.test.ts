@@ -365,6 +365,21 @@ test('all group declarations are validated before any config or provider mutatio
     ['string boolean', policy('append', { 'exclude-dialer': 'false' }), 'exclude-dialer'],
     ['numeric boolean', policy('append', { 'exclude-dialer': 0 }), 'exclude-dialer'],
     ['null boolean', policy('append', { 'exclude-dialer': null }), 'exclude-dialer'],
+    [
+      'invalid filter scope',
+      policy('append', { 'filter-provider-only': 'true' }),
+      'filter-provider-only',
+    ],
+    [
+      'missing provider filter',
+      { ...policy('append', { 'filter-provider-only': true }), use: ['oixCloud'] },
+      'filter-provider-only',
+    ],
+    [
+      'missing provider use',
+      { ...policy('append', { 'filter-provider-only': true }), filter: 'Fusion' },
+      'filter-provider-only',
+    ],
     ['string omit-empty', policy('replace', { 'omit-empty': 'true' }), 'omit-empty'],
     ['string priority', policy('replace', { priority: '1' }), 'priority'],
     ['invalid priority', policy('append', { priority: 0 }), 'priority'],

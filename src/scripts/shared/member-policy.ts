@@ -12,13 +12,21 @@ export type MemberMode = 'append' | 'replace' | 'manual';
 export interface MemberPolicy {
   mode: MemberMode;
   excludeDialer: boolean;
+  filterProviderOnly: boolean;
   omitEmpty: boolean;
   priority?: number;
   types: Set<string> | null;
 }
 
 const MEMBER_MODES = new Set<string>(['append', 'replace', 'manual']);
-const MEMBER_FIELDS = new Set(['mode', 'exclude-dialer', 'omit-empty', 'priority', 'types']);
+const MEMBER_FIELDS = new Set([
+  'mode',
+  'exclude-dialer',
+  'filter-provider-only',
+  'omit-empty',
+  'priority',
+  'types',
+]);
 
 /**
  * 抛出包含代理组名称和字段路径的成员声明错误。
@@ -77,10 +85,17 @@ export function readMemberPolicy(group: ProxyGroup): MemberPolicy {
   if (!MEMBER_MODES.has(policy.mode as string)) {
     policyError(group, `${field}.mode`, '必须为 append、replace 或 manual');
   }
-  for (const key of ['exclude-dialer', 'omit-empty']) {
+  for (const key of ['exclude-dialer', 'filter-provider-only', 'omit-empty']) {
     if (Object.hasOwn(policy, key) && typeof policy[key] !== 'boolean') {
       policyError(group, `${field}.${key}`, '必须为布尔值');
     }
+  }
+  const filterProviderOnly = policy['filter-provider-only'] === true;
+  if (
+    filterProviderOnly &&
+    (!group.use?.length || typeof group.filter !== 'string' || !group.filter.trim())
+  ) {
+    policyError(group, `${field}.filter-provider-only`, '需要同时配置 use 和 filter');
   }
   const priority = policy.priority;
   if (
@@ -104,6 +119,7 @@ export function readMemberPolicy(group: ProxyGroup): MemberPolicy {
   return {
     mode: policy.mode as MemberMode,
     excludeDialer: policy['exclude-dialer'] === true,
+    filterProviderOnly,
     omitEmpty: policy['omit-empty'] === true,
     priority,
     types,

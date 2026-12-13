@@ -93,7 +93,13 @@ test('native config test resolves oixCloud without a token or an existing provid
   assert.ok(optimized);
   assert.ok(optimizedAsia);
   assert.ok(fallback);
-  const nativeGroupNames = new Set([optimized.name, fallback.name, '🛡️ 亚太中转']);
+  const nativeGroupNames = new Set([
+    optimized.name,
+    fallback.name,
+    '🛡️ 亚太中转',
+    '🛡️ 美西中转',
+    '✈️ oixCloud Edge',
+  ]);
   const groupsByName = new Map(config['proxy-groups'].map((group) => [group.name, group]));
   for (const name of nativeGroupNames) {
     const group = groupsByName.get(name);
@@ -105,16 +111,15 @@ test('native config test resolves oixCloud without a token or an existing provid
   const nativeGroups = config['proxy-groups'].filter(({ name }) => nativeGroupNames.has(name));
   assert.ok(nativeGroupNames.has(optimizedAsia.name));
   assert.equal(fallback.proxies![0], '✈️ oixCloud Fusion 亚太');
-  for (const name of ['✈️ oixCloud Fusion', '✈️ oixCloud Fusion 亚太']) {
+  for (const name of ['✈️ oixCloud Fusion', '✈️ oixCloud Fusion 亚太', '✈️ oixCloud Edge']) {
     assert.ok(nativeGroupNames.has(name));
     const group = groupsByName.get(name)!;
     assert.deepEqual(group.use, ['oixCloud']);
     assert.deepEqual(group.proxies, []);
   }
-  assert.ok(config.proxies.every(({ name }) => !name.endsWith('oixCloud Fusion')));
-  assert.deepEqual(config['proxy-providers'], {
-    oixCloud: { type: 'file', path: './proxy_provider/oixCloud' },
-  });
+  assert.ok(config.proxies.every(({ name }) => !name.includes('oixCloud')));
+  assert.equal(config['proxy-providers']!.oixCloud.type, 'file');
+  assert.equal(config['proxy-providers']!.oixCloud.path, './proxy_provider/oixCloud');
   const homeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'proxy-config-mihomo-'));
   const configPath = path.join(homeDir, 'config.yaml');
   const providerPath = path.join(homeDir, 'proxy_provider', 'oixCloud');
