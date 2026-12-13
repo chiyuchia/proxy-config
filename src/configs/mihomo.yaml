@@ -207,6 +207,7 @@ proxy-groups:
     x-substore:
       members:
         mode: append
+        priority: 2
     $before: "✈️ oixCloud Edge"
     <<: &oix_url_test_defaults
       type: url-test

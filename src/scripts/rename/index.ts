@@ -1,8 +1,9 @@
 /**
  * @file 节点重命名主流程：过滤、地区识别、分组编号、命名与排序。
- * 使用固定命名规则，日志对象由调用者提供，未识别节点保留原名。
+ * 使用固定命名规则，日志对象由调用者提供，oixCloud 的两类线路分别编号。
  */
 
+import { oixCloudGroup } from '../shared/oixcloud.ts';
 import { identifyCountry } from '../shared/regions/identify.ts';
 import { formatProxyName } from './format.ts';
 import { HOT_REGIONS } from '../shared/regions/regions.ts';
@@ -41,7 +42,7 @@ function compareProxiesByRegion<T extends ProxyNode>(
 /**
  * 按固定词表过滤信息节点、识别地区，按订阅和地区编号命名，再按地区排序。
  * 仅使用传入数据并通过 logger.log 输出处理日志，不读取 Sub-Store 全局变量或访问网络。
- * 已识别节点浅拷贝后改名，未知节点保留原名和对象引用；不修改输入节点。
+ * 改名使用浅拷贝。未知地区的 oixCloud 节点只补充分组标签，其余未知节点保留原名和对象引用。
  *
  * @preserve
  * @param {Object[]} proxies 输入节点数组，节点应包含 name，并可包含 server、_subName 及其他协议字段。
@@ -71,15 +72,20 @@ export function renameProxies<T extends ProxyNode>(proxies: T[], logger: Logger 
   }
   logger.log(`[geo-tag] 名称命中 ${nameHitCount}/${proxies.length} 个节点`);
 
-  // 序号按订阅和地区分别累计，保留源节点的计数顺序。
+  // 序号按分组和地区分别累计，保留源节点的计数顺序。
   const sequenceByGroup = new Map<string, number>();
   const renamedProxies = proxies.map((proxy) => {
     const countryCode = countries.get(proxy);
-    if (!countryCode) return proxy;
-    const key = `${proxy._subName || ''}|${countryCode}`;
+    const group = oixCloudGroup(proxy);
+    if (!countryCode) {
+      if (!group || proxy.name.includes(group)) return proxy;
+      return { ...proxy, name: `${proxy.name} | ${group}` };
+    }
+    const label = group ?? proxy._subName ?? '';
+    const key = `${label}|${countryCode}`;
     const sequence = (sequenceByGroup.get(key) || 0) + 1;
     sequenceByGroup.set(key, sequence);
-    const name = formatProxyName(proxy, countryCode, sequence);
+    const name = formatProxyName(proxy.name, countryCode, sequence, label);
     logger.log(`[geo-tag] 重命名: ${proxy.name} → ${name}`);
     const renamed = { ...proxy, name };
     countries.set(renamed, countryCode);

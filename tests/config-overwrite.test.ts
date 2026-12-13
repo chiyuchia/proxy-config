@@ -254,6 +254,53 @@ test('member updates return clean groups without mutating source groups or proxy
   );
 });
 
+test('member priority orders only ranked additions after filtering and keeps ties stable', () => {
+  const nodes = ['B1', 'fixed', 'B2', 'A1', 'A2', 'B3'].map((name) => ({ name }));
+  const groups = [
+    { name: 'all', proxies: ['DIRECT', 'B3'], ...policy('append') },
+    { name: 'partial', filter: '1|fixed', ...policy('append') },
+    { name: 'pinned', proxies: ['B1', 'A2'], ...policy('manual') },
+    { name: 'B', filter: '^B', ...policy('append', { priority: 2 }) },
+    { name: 'A', filter: '^A', ...policy('replace', { priority: 1 }) },
+  ];
+  const result = updateGroupMembers(freezeDeep(groups), freezeDeep(nodes));
+  assert.deepEqual(result[0].proxies, ['DIRECT', 'B3', 'A1', 'fixed', 'A2', 'B1', 'B2']);
+  assert.deepEqual(result[1].proxies, ['A1', 'fixed', 'B1']);
+  assert.deepEqual(result[2].proxies, ['B1', 'A2']);
+  assert.deepEqual(result[3].proxies, ['B1', 'B2', 'B3']);
+});
+
+test('omit-empty prunes optional local groups and their references but keeps dynamic groups', () => {
+  const optional = policy('replace', { 'omit-empty': true });
+  const groups = freezeDeep<ProxyGroup[]>([
+    { name: '入口', proxies: ['可选', '保留', '远程', '动态'], ...policy('manual') },
+    { name: '可选', ...optional },
+    { name: '保留', ...policy('replace') },
+    { name: '远程', use: ['provider'], ...optional },
+    { name: '动态', 'include-all': true, ...optional },
+  ]);
+  const result = updateGroupMembers(groups, []);
+  assert.deepEqual(
+    result.map(({ name }) => name),
+    ['入口', '保留', '远程', '动态'],
+  );
+  assert.deepEqual(result[0].proxies, ['保留', '远程', '动态']);
+  assert.deepEqual(groups[0].proxies, ['可选', '保留', '远程', '动态']);
+});
+
+test('empty optional groups cannot hide duplicate or reserved names', () => {
+  const group = { name: '入口', filter: '^HK', ...policy('replace', { 'omit-empty': true }) };
+  for (const config of [
+    { 'proxy-groups': [group, { ...group }] },
+    { 'proxy-groups': [group], proxies: [{ name: '入口' }] },
+    { 'proxy-groups': [{ ...group, name: 'DIRECT' }] },
+  ]) {
+    const before = structuredClone(config);
+    assert.throws(() => overwriteConfig(config), /重名/);
+    assert.deepEqual(config, before);
+  }
+});
+
 test('serialized final output must be merged with declared policies again before overwriting', () => {
   const template = {
     proxies: [{ name: 'HK' }],
@@ -285,6 +332,10 @@ test('all group declarations are validated before any config or provider mutatio
     ['string boolean', policy('append', { 'exclude-dialer': 'false' }), 'exclude-dialer'],
     ['numeric boolean', policy('append', { 'exclude-dialer': 0 }), 'exclude-dialer'],
     ['null boolean', policy('append', { 'exclude-dialer': null }), 'exclude-dialer'],
+    ['string omit-empty', policy('replace', { 'omit-empty': 'true' }), 'omit-empty'],
+    ['string priority', policy('replace', { priority: '1' }), 'priority'],
+    ['invalid priority', policy('append', { priority: 0 }), 'priority'],
+    ['fractional priority', policy('append', { priority: 1.5 }), 'priority'],
     ['string types', policy('append', { types: 'vless' }), 'types'],
     ['null types', policy('append', { types: null }), 'types'],
     ['empty types', policy('append', { types: [] }), 'types'],

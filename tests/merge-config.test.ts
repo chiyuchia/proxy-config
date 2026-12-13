@@ -419,14 +419,16 @@ test('live profiles share group definitions and menu order except for the Mihomo
   );
 
   const groups = new Map(sharedGroups(stash).map((group) => [group.name, group]));
+  const fusionOptions = ['✈️ oixCloud Fusion 亚太', '✈️ oixCloud Fusion'];
   const airportMenu = [
+    ...fusionOptions,
     '✈️ 吹雪云 亚太',
     '✈️ 良心云 亚太',
     '✈️ oixCloud Edge',
     '✈️ 吹雪云',
     '✈️ 良心云',
   ];
-  const asiaRelays = ['✈️ 吹雪云 亚太', '✈️ 良心云 亚太', '✈️ 吹雪云', '✈️ 良心云'];
+  const asiaRelays = airportMenu.filter((name) => name !== '✈️ oixCloud Edge');
   assert.ok(!groups.has('🛡️ Edge 中转'));
   assert.deepEqual(groups.get('🛡️ 亚太中转')!.proxies, ['🛡️ 亚太 Fallback', ...asiaRelays]);
   assert.deepEqual(groups.get('🛡️ 美西中转')!.proxies, asiaRelays);
@@ -474,13 +476,17 @@ test('live profiles share group definitions and menu order except for the Mihomo
   assert.equal(groups.get('✈️ oixCloud Edge')!.filter, '(oixCloud Edge)');
   for (const config of [mihomo, stash]) {
     for (const { name, proxies = [] } of config['proxy-groups']) {
+      const airports = proxies.filter((member) => member.startsWith('✈️ '));
+      if (airports.length && name !== '🛡️ 亚太 Fallback') {
+        assert.deepEqual(airports.slice(0, 2), fusionOptions, name);
+      }
       assert.doesNotMatch(name, /VikingLinks/i);
       assert.ok(proxies.every((member) => !/VikingLinks/i.test(member)));
       for (const suffix of ['', ' 亚太']) {
         const chuxue = proxies.indexOf(`✈️ 吹雪云${suffix}`);
         if (chuxue === -1) continue;
         assert.equal(proxies[chuxue + 1], `✈️ 良心云${suffix}`, `${name}: 吹雪云 precedes 良心云`);
-        for (const airport of ['oixCloud Optimized', 'oixCloud Edge']) {
+        for (const airport of ['oixCloud Optimized', 'oixCloud Edge', 'oixCloud Fusion']) {
           const other = proxies.indexOf(`✈️ ${airport}${suffix}`);
           assert.ok(other < chuxue, `${name}: ${airport}${suffix} precedes 吹雪云${suffix}`);
         }
@@ -547,6 +553,9 @@ test('both built templates work with the existing airport and transit node filte
     { name: '吹雪云 US 电信', type: 'ss' },
     { name: '吹雪云 HK 电信 落地', type: 'ss', 'dialer-proxy': 'DIRECT' },
   ];
+  const fusionAsiaNames = ['HK', 'SG', 'JP', 'TW'].map(
+    (region) => `${region} 01 | oixCloud Fusion`,
+  );
   const optimizedAsiaNames = [
     'IXP HK',
     'CIA SG',
@@ -576,6 +585,9 @@ test('both built templates work with the existing airport and transit node filte
     { name: '良心云 HK CM', type: 'vless' },
     { name: '良心云 US CT', type: 'vless' },
     { name: '良心云 HK CT 落地', type: 'vless', 'dialer-proxy': 'DIRECT' },
+    ...fusionAsiaNames.map((name) => ({ name, type: 'anytls' })),
+    { name: 'US 01 | oixCloud Fusion', type: 'anytls' },
+    { name: 'HK 02 | oixCloud Fusion', type: 'anytls', 'dialer-proxy': 'DIRECT' },
     ...optimizedAsiaNames.map((name) => ({ name, type: 'ss' })),
     { name: 'IXP US', type: 'ss' },
     { name: 'CIA UK', type: 'ss' },
@@ -586,6 +598,7 @@ test('both built templates work with the existing airport and transit node filte
     ...chuxueOtherNodes,
   ];
   const expected = {
+    '✈️ oixCloud Fusion 亚太': fusionAsiaNames,
     '✈️ 良心云 亚太': proxies.slice(0, 4).map(({ name }) => name),
     '✈️ 吹雪云 亚太': chuxueAsiaNodes.map(({ name }) => name),
   };
@@ -611,6 +624,7 @@ test('both built templates work with the existing airport and transit node filte
     assert.deepEqual(
       plain(fallback.proxies),
       [
+        '✈️ oixCloud Fusion 亚太',
         ...(client === 'mihomo' ? ['✈️ oixCloud Optimized 亚太'] : []),
         '✈️ 吹雪云 亚太',
         '✈️ 良心云 亚太',
@@ -847,6 +861,97 @@ test('final validation rejects missing managed providers and invalid late provid
   }
 });
 
+test('rename then dialer exposes Fusion as a direct first hop for Edge on both clients', () => {
+  const { operator: rename } = loadScript('dist/rename.js', { console: { log() {} } });
+  const { operator: dialer } = loadScript('dist/dialer-proxy.js');
+  const { main } = loadScript('dist/config-overwrite.js');
+  const source = ['🇺🇸 美国 Verizon', '🇭🇰 香港 Fusion 1'].map((name) => ({
+    name,
+    type: 'anytls',
+    server: 'example.invalid',
+    _subName: 'oixCloud Edge',
+  }));
+  const proxies = dialer(rename(source, 'ClashMeta', {}), 'ClashMeta', {});
+  const edge = '🇺🇸 US 01 | Verizon oixCloud Edge';
+  const fusion = '🇭🇰 HK 01 | oixCloud Fusion';
+  assert.equal(proxies.find((p) => p.name === edge)?.['dialer-proxy'], '🛡️ 亚太中转');
+  const entrance = proxies.find((p) => p.name === fusion);
+  assert.ok(entrance && !Object.hasOwn(entrance, 'dialer-proxy'));
+  for (const config of Object.values(liveConfigs(proxies))) {
+    const groups = new Map(main(config)['proxy-groups'].map((g) => [g.name, g]));
+    assert.deepEqual(plain(groups.get('✈️ oixCloud Edge')!.proxies), [edge]);
+    assert.deepEqual(plain(groups.get('✈️ oixCloud Fusion')!.proxies), [fusion]);
+    assert.equal(groups.get('🛡️ 亚太中转')!.proxies![0], '🛡️ 亚太 Fallback');
+    assert.equal(groups.get('🛡️ 亚太 Fallback')!.proxies![0], '✈️ oixCloud Fusion 亚太');
+    assert.deepEqual(plain(groups.get('✈️ oixCloud Fusion 亚太')!.proxies), [fusion]);
+    assert.equal(groups.get('🛡️ 美西中转')!.proxies![0], '✈️ oixCloud Fusion 亚太');
+    for (const relay of ['🛡️ 亚太中转', '🛡️ 美西中转']) {
+      const members = groups.get(relay)!.proxies!;
+      assert.ok(members.includes('✈️ oixCloud Fusion') && members.includes(fusion));
+      assert.ok(!members.includes('✈️ oixCloud Edge') && !members.includes(edge));
+    }
+  }
+});
+
+test('both clients put Fusion nodes before other airports without moving private nodes', () => {
+  const { main } = loadScript('dist/config-overwrite.js');
+  const names = [
+    '自建 HK',
+    'HK 01 | 吹雪云 电信',
+    '合租 HK',
+    'HK 01 | 良心云 CT',
+    'HK 01 | oixCloud Edge',
+    'HK 01 | oixCloud Fusion',
+    'HK 02 | oixCloud Fusion',
+  ];
+  const proxies = names.map((name) => ({
+    name,
+    type: 'anytls',
+    ...(name.endsWith('Edge') ? { 'dialer-proxy': '🛡️ 亚太中转' } : {}),
+  }));
+  for (const config of Object.values(liveConfigs(proxies))) {
+    const groups = new Map(main(config)['proxy-groups'].map((g) => [g.name, g]));
+    for (const name of ['🇭🇰 香港节点', '🚀 节点选择', '♊ Gemini', '🛡️ 亚太中转', '🛡️ 美西中转']) {
+      const members = groups.get(name)!.proxies!.filter((node) => names.includes(node));
+      const expected = [names[0], names[5], names[2], names[6], names[1], names[3]];
+      if (!name.startsWith('🛡️')) expected.push(names[4]);
+      assert.deepEqual(plain(members), expected, name);
+    }
+    assertOriginalNodesPreserved(config, proxies);
+  }
+});
+
+test('missing or chained Fusion nodes leave no empty relay or menu references', () => {
+  const { main } = loadScript('dist/config-overwrite.js');
+  for (const proxies of [[], [{ name: 'HK 01 | oixCloud Fusion', 'dialer-proxy': 'DIRECT' }]]) {
+    for (const [client, config] of Object.entries(liveConfigs(proxies))) {
+      const groups = main(config)['proxy-groups'];
+      for (const group of groups) {
+        assert.ok(!group.name.startsWith('✈️ oixCloud Fusion'));
+        assert.ok(!group.proxies?.some((member) => member.startsWith('✈️ oixCloud Fusion')));
+      }
+      const fallback = groups.find(({ name }) => name === '🛡️ 亚太 Fallback')!;
+      assert.deepEqual(plain(fallback.proxies), [
+        ...(client === 'mihomo' ? ['✈️ oixCloud Optimized 亚太'] : []),
+        '✈️ 吹雪云 亚太',
+        '✈️ 良心云 亚太',
+      ]);
+    }
+  }
+});
+
+test('non-Asian Fusion remains selectable without becoming the Asia fallback', () => {
+  const { main } = loadScript('dist/config-overwrite.js');
+  const proxies = [{ name: 'US 01 | oixCloud Fusion', type: 'anytls' }];
+  for (const config of Object.values(liveConfigs(proxies))) {
+    const groups = new Map(main(config)['proxy-groups'].map((g) => [g.name, g]));
+    assert.ok(!groups.has('✈️ oixCloud Fusion 亚太'));
+    assert.deepEqual(plain(groups.get('✈️ oixCloud Fusion')!.proxies), [proxies[0].name]);
+    assert.equal(groups.get('🛡️ 美西中转')!.proxies![0], '✈️ oixCloud Fusion');
+    assert.ok(groups.get('🛡️ 亚太 Fallback')!.proxies!.every((name) => !name.includes('Fusion')));
+  }
+});
+
 test('self-hosted SS dialers and renamed airport nodes preserve final grouping in both clients', () => {
   const selfHostedSource = [
     { name: '自建 SG 落地', type: 'ss', _subName: '自建节点', server: 'sg.example.com' },
@@ -867,6 +972,13 @@ test('self-hosted SS dialers and renamed airport nodes preserve final grouping i
         type: 'anytls',
         _subName: 'oixCloud Edge',
         server: 'oix.example.com',
+      },
+      {
+        name: '🇭🇰 香港 Fusion 1',
+        type: 'anytls',
+        _subName: 'oixCloud Edge',
+        server: 'fusion.example.com',
+        'dialer-proxy': '🛡️ 亚太中转',
       },
       {
         name: '🇺🇸 美国 Verizon',
@@ -921,7 +1033,7 @@ test('self-hosted SS dialers and renamed airport nodes preserve final grouping i
     ['us.example.com', '🛡️ 美西中转'],
     ['manual.example.com', 'DIRECT'],
     ['oix.example.com', '🛡️ 亚太中转'],
-    ['oix-us.example.com', '🛡️ 美西中转'],
+    ['oix-us.example.com', '🛡️ 亚太中转'],
     ['oix-sg.example.com', '🛡️ 亚太中转'],
     ['oix-jp.example.com', '🛡️ 亚太中转'],
     ['oix-tw.example.com', '🛡️ 亚太中转'],
@@ -1016,6 +1128,7 @@ test('self-hosted SS dialers and renamed airport nodes preserve final grouping i
           'chuxue-cu.example.com',
         ],
       ],
+      ['✈️ oixCloud Fusion', ['fusion.example.com']],
       ['✈️ 良心云 亚太', ['liangxin.example.com']],
       ['✈️ 良心云', ['liangxin.example.com', 'hy2.example.com']],
     ] as [string, string[]][]) {

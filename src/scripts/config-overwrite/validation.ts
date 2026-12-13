@@ -68,7 +68,7 @@ function readProviders(value: unknown, path: string): Record<string, ConfigMap> 
 
 /**
  * 在分组计算前检查其依赖的输入形状，避免无效字段触发原生数组或字符串异常。
- * 不检查引用、重名、环路及 provider 地址，允许覆写移除旧成员或补入缺失地址。
+ * 在移除可选空组前检查重名，引用、环路和 provider 地址留到成员生成后检查。
  * @preserve
  * @param {*} config 待覆写或待最终校验的配置，不修改输入。
  * @returns {void} 结构有效时正常返回，并收窄配置类型。
@@ -76,11 +76,19 @@ function readProviders(value: unknown, path: string): Record<string, ConfigMap> 
  */
 export function validateOverwriteStructure(config: unknown): asserts config is ProxyConfig {
   if (!isConfigMap(config)) validationError('配置必须是映射');
+  const definitions = new Map<string, string>();
   for (const field of ['proxies', 'proxy-groups']) {
     for (const [index, item] of readList(config[field], field).entries()) {
       const path = `${field}[${index}]`;
       if (!isConfigMap(item)) validationError(`${path} 必须是映射`);
-      const name = readText(item.name, `${path}.name`);
+      const namePath = `${path}.name`;
+      const name = readText(item.name, namePath);
+      if (BUILTIN_TARGETS.has(name) && !(field === 'proxy-groups' && name === 'GLOBAL')) {
+        validationError(`${namePath} 与内置策略重名：${name}`);
+      }
+      const previous = definitions.get(name);
+      if (previous) validationError(`${namePath} 与 ${previous} 重名：${name}`);
+      definitions.set(name, namePath);
       if (field === 'proxy-groups') {
         readText(item.type, `${path}[${name}].type`);
         for (const memberField of ['proxies', 'use']) {
@@ -145,28 +153,10 @@ export function validateFinalConfig(config: unknown): void {
   validateOverwriteStructure(config);
   const proxies = config.proxies ?? [];
   const groups = config['proxy-groups'] ?? [];
-  const definitions = new Map<string, string>();
-  for (const [field, entries] of [
-    ['proxies', proxies],
-    ['proxy-groups', groups],
-  ] as const) {
-    for (const [index, entry] of entries.entries()) {
-      const path = `${field}[${index}].name`;
-      if (
-        BUILTIN_TARGETS.has(entry.name) &&
-        !(field === 'proxy-groups' && entry.name === 'GLOBAL')
-      ) {
-        validationError(`${path} 与内置策略重名：${entry.name}`);
-      }
-      const previous = definitions.get(entry.name);
-      if (previous) validationError(`${path} 与 ${previous} 重名：${entry.name}`);
-      definitions.set(entry.name, path);
-    }
-  }
-
-  const targets = new Set([...BUILTIN_TARGETS, ...definitions.keys()]);
-  const graph = new Map([...definitions.keys()].map((name) => [name, [] as string[]]));
-  if (!graph.has('GLOBAL')) graph.set('GLOBAL', [...definitions.keys()]);
+  const names = [...proxies, ...groups].map(({ name }) => name);
+  const targets = new Set([...BUILTIN_TARGETS, ...names]);
+  const graph = new Map(names.map((name) => [name, [] as string[]]));
+  if (!graph.has('GLOBAL')) graph.set('GLOBAL', names);
   const proxyProviders = readProviders(config['proxy-providers'], 'proxy-providers');
   const ruleProviders = readProviders(config['rule-providers'], 'rule-providers');
 

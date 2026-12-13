@@ -6,7 +6,7 @@ import { assignDialerProxy } from '../dialer-proxy/index.ts';
 import type { ProxyNode } from '../shared/types.ts';
 
 /**
- * 按节点名称识别地区，为自建 SS 节点和其他来源节点设置中转，无需脚本参数。
+ * 按 oixCloud 线路或节点地区设置中转。Fusion 作为入口移除中转，无需脚本参数。
  * @preserve
  * @param {Array<Object>} proxies 来源订阅节点，自建非 SS 节点保持原样，其余就地更新 dialer-proxy。
  * @param {string} targetPlatform Sub-Store 传入的目标平台，本脚本不使用。

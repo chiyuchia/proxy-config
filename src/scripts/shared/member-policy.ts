@@ -12,11 +12,13 @@ export type MemberMode = 'append' | 'replace' | 'manual';
 export interface MemberPolicy {
   mode: MemberMode;
   excludeDialer: boolean;
+  omitEmpty: boolean;
+  priority?: number;
   types: Set<string> | null;
 }
 
 const MEMBER_MODES = new Set<string>(['append', 'replace', 'manual']);
-const MEMBER_FIELDS = new Set(['mode', 'exclude-dialer', 'types']);
+const MEMBER_FIELDS = new Set(['mode', 'exclude-dialer', 'omit-empty', 'priority', 'types']);
 
 /**
  * 抛出包含代理组名称和字段路径的成员声明错误。
@@ -55,7 +57,7 @@ function requireMap(
  * 每组必须显式声明 mode；可选限制只作用于当前注入节点，不修改原声明。
  * @preserve
  * @param {Object} group 含 x-substore.members 映射的代理组。
- * @returns {Object} 成员策略；excludeDialer 默认为 false，types 去除首尾空白并转为小写集合，
+ * @returns {Object} 成员策略；excludeDialer 和 omitEmpty 默认为 false，types 去除首尾空白并转为小写集合，
  *   types 省略时为 null。
  * @throws {Error} 声明缺失、字段未知，或成员限制的类型或值无效。
  */
@@ -75,8 +77,17 @@ export function readMemberPolicy(group: ProxyGroup): MemberPolicy {
   if (!MEMBER_MODES.has(policy.mode as string)) {
     policyError(group, `${field}.mode`, '必须为 append、replace 或 manual');
   }
-  if (Object.hasOwn(policy, 'exclude-dialer') && typeof policy['exclude-dialer'] !== 'boolean') {
-    policyError(group, `${field}.exclude-dialer`, '必须为布尔值');
+  for (const key of ['exclude-dialer', 'omit-empty']) {
+    if (Object.hasOwn(policy, key) && typeof policy[key] !== 'boolean') {
+      policyError(group, `${field}.${key}`, '必须为布尔值');
+    }
+  }
+  const priority = policy.priority;
+  if (
+    priority !== undefined &&
+    (typeof priority !== 'number' || !Number.isSafeInteger(priority) || priority < 1)
+  ) {
+    policyError(group, `${field}.priority`, '必须为正整数');
   }
   let types: Set<string> | null = null;
   if (Object.hasOwn(policy, 'types')) {
@@ -92,7 +103,9 @@ export function readMemberPolicy(group: ProxyGroup): MemberPolicy {
   }
   return {
     mode: policy.mode as MemberMode,
-    excludeDialer: (policy['exclude-dialer'] as boolean | undefined) ?? false,
+    excludeDialer: policy['exclude-dialer'] === true,
+    omitEmpty: policy['omit-empty'] === true,
+    priority,
     types,
   };
 }

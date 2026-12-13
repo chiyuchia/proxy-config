@@ -66,14 +66,24 @@ function matchingProxyNames(group: ProxyGroup, candidates: ProxyNode[]): string[
 }
 
 /**
- * 合并已有成员与新增名称，按首次出现的位置去重。
+ * 保留固定成员，仅在有优先级的新增节点之间稳定排序，未标记节点保留原位。
  * @preserve
  * @param {string[]|null|undefined} existing 已有成员，空值按空数组处理。
  * @param {string[]} added 待追加的节点名称。
+ * @param {Map<string, number>} priorities 节点优先级，数值越小越靠前。
  * @returns {string[]} 新建的有序成员数组，不修改输入数组。
  */
-function mergeProxyNames(existing: string[] | null | undefined, added: string[]): string[] {
-  return [...new Set([...(existing ?? []), ...added])];
+function mergeProxyNames(
+  existing: string[],
+  added: string[],
+  priorities: ReadonlyMap<string, number>,
+): string[] {
+  const fixed = new Set(existing);
+  const names = [...new Set(added)].filter((name) => !fixed.has(name));
+  const ranked = names.filter((name) => priorities.has(name));
+  ranked.sort((a, b) => priorities.get(a)! - priorities.get(b)!);
+  let index = 0;
+  return [...fixed, ...names.map((name) => (priorities.has(name) ? ranked[index++] : name))];
 }
 
 /**
@@ -96,20 +106,21 @@ function matchesPolicy(proxy: ProxyNode, policy: MemberPolicy): boolean {
  * @preserve
  * @param {Object} group 含原始固定候选及筛选条件的代理组。
  * @param {{mode: string, excludeDialer: boolean, types: Set<string>|null}} policy 已校验并规范化的成员策略。
- * @param {Array<Object>} allProxies 当前具有有效名称的注入节点，按原输入顺序排列。
+ * @param {string[]} added 本组筛选出的节点名，按注入顺序排列。
+ * @param {Map<string, number>} priorities 各组声明的节点优先级。
  * @param {Map<string, Object>} proxiesByName 节点名称索引，用于识别已有成员中的真实节点。
  * @returns {Object} 新建的代理组对象；不修改输入，未更新的嵌套字段保留引用。
  */
 function updateGroup(
   group: ProxyGroup,
   policy: MemberPolicy,
-  allProxies: ProxyNode[],
+  added: string[],
+  priorities: ReadonlyMap<string, number>,
   proxiesByName: Map<string, ProxyNode>,
 ): FinalProxyGroup {
   const { 'x-substore': metadata, ...output } = group;
   if (policy.mode === 'manual') return output;
 
-  const candidates = allProxies.filter((proxy) => matchesPolicy(proxy, policy));
   // 已有真实节点也须符合协议/中转限制；手工组引用与内置策略保留，filter 仅筛新增节点。
   const existing =
     policy.mode === 'replace'
@@ -120,7 +131,7 @@ function updateGroup(
         });
   return {
     ...output,
-    proxies: mergeProxyNames(existing, matchingProxyNames(group, candidates)),
+    proxies: mergeProxyNames(existing, added, priorities),
   };
 }
 
@@ -140,7 +151,36 @@ export function updateGroupMembers(
   // 名称筛选已排除 null，保持原筛选表达式后收窄节点类型。
   const allProxies = proxies.filter((proxy) => proxy?.name) as ProxyNode[];
   const proxiesByName = new Map(allProxies.map((proxy) => [proxy.name, proxy]));
-  return groups.map((group, index) =>
-    updateGroup(group, policies[index], allProxies, proxiesByName),
+  // 先收集各来源的匹配结果，避免组的声明位置影响其他组的节点次序。
+  const priorities = new Map<string, number>();
+  const matches = groups.map((group, index) => {
+    const policy = policies[index];
+    if (policy.mode === 'manual') return [];
+    const candidates = allProxies.filter((proxy) => matchesPolicy(proxy, policy));
+    const names = matchingProxyNames(group, candidates);
+    if (policy.priority === undefined) return names;
+    for (const name of names) {
+      priorities.set(name, Math.min(priorities.get(name) ?? Infinity, policy.priority));
+    }
+    return names;
+  });
+  const generated = groups.map((group, index) =>
+    updateGroup(group, policies[index], matches[index], priorities, proxiesByName),
   );
+
+  // 客户端可在运行时补入 provider 和动态成员，只移除明确声明的空本地组。
+  const omitted = new Set<string>();
+  generated.forEach((group, index) => {
+    if (!policies[index].omitEmpty || group.proxies?.length || group.use?.length) return;
+    if (group['include-all'] || group['include-all-proxies'] || group['include-all-providers'])
+      return;
+    omitted.add(group.name);
+  });
+  if (!omitted.size) return generated;
+
+  const retained = generated.filter((group) => !omitted.has(group.name));
+  for (const group of retained) {
+    if (group.proxies) group.proxies = group.proxies.filter((name) => !omitted.has(name));
+  }
+  return retained;
 }

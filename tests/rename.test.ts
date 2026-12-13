@@ -171,6 +171,32 @@ test('renumbers within each subscription and retains providers, lines and built-
   });
 });
 
+test('a mixed oixCloud subscription numbers Edge and Fusion independently per region', () => {
+  const source = { _subName: 'oixCloud Edge', type: 'anytls' };
+  const proxies = [
+    node('dmit', '🇭🇰 香港 DMIT 1', source),
+    node('fusion', '🇭🇰 香港 Fusion 1', source),
+    node('hkt', '🇭🇰 香港 PCCW-HKT', source),
+    node('fusion2', '🇭🇰 香港 FUSION 2', source),
+    node('tw', '🇨🇳 台湾 Fusion 1', source),
+    node('unknown', '未知 Fusion 3', source),
+    node('other', '香港 Fusion 1', { _subName: '其他订阅' }),
+  ];
+  const before = structuredClone(proxies);
+  const result = rename(proxies);
+  assert.deepEqual(Object.fromEntries(result.map(({ id, name }) => [id, name])), {
+    dmit: '🇭🇰 HK 01 | DMIT oixCloud Edge',
+    fusion: '🇭🇰 HK 01 | oixCloud Fusion',
+    hkt: '🇭🇰 HK 02 | PCCW-HKT oixCloud Edge',
+    fusion2: '🇭🇰 HK 02 | oixCloud Fusion',
+    tw: '🇼🇸 TW 01 | oixCloud Fusion',
+    unknown: '未知 Fusion 3 | oixCloud Fusion',
+    other: '🇭🇰 HK 01 | 其他订阅',
+  });
+  assert.ok(result.filter(({ id }) => id !== 'other').every((p) => p._subName === source._subName));
+  assert.deepEqual(proxies, before);
+});
+
 test('current oixCloud Edge names retain complete carrier labels and normalized regions', () => {
   // 仅保留用户提供清单中的名称；不记录真实连接地址、密码或订阅凭据。
   const cases = [

@@ -4,7 +4,6 @@
  */
 
 import { extractRetainKeywords } from './keywords.ts';
-import type { ProxyNode } from '../shared/types.ts';
 
 /**
  * 将地区代码中的英文字母转为区域指示符，TW 按现有展示约定使用萨摩亚旗帜。
@@ -25,16 +24,19 @@ function getFlagEmoji(countryCode?: string | null): string {
  * 组合地区标签、至少两位序号、内置保留关键词以及订阅名，不修改节点。
  *
  * @preserve
- * @param {Object} proxy 待命名的节点。
- * @param {string} proxy.name 原节点名，用于提取关键词。
- * @param {string} [proxy._subName] 追加到名称末尾的订阅名；假值不追加。
+ * @param {string} originalName 原节点名，用于提取关键词。
  * @param {string} countryCode 已识别的标准地区代码。
- * @param {number} sequence 当前订阅及地区分组中的序号，从 1 开始。
+ * @param {number} sequence 当前分组及地区的序号，从 1 开始。
+ * @param {string} label 追加到名称末尾的分组标签或订阅名，空字符串不追加。
  * @returns {string} 格式化后的完整节点名称。
  * @throws {SyntaxError} 内置关键词无法编译为正则时抛出。
  */
-export function formatProxyName(proxy: ProxyNode, countryCode: string, sequence: number): string {
-  const subName = proxy._subName || '';
+export function formatProxyName(
+  originalName: string,
+  countryCode: string,
+  sequence: number,
+  label: string,
+): string {
   const countryLabel = [getFlagEmoji(countryCode), countryCode].join(' ');
   const baseName = [countryLabel, String(sequence).padStart(2, '0')].filter(Boolean).join(' ');
   /**
@@ -44,7 +46,7 @@ export function formatProxyName(proxy: ProxyNode, countryCode: string, sequence:
    * @param {string} name 需要保留的名称或关键词片段。
    * @returns {string} 用空格连接的片段与订阅名。
    */
-  const appendSubName = (name: string): string => [name, subName].filter(Boolean).join(' ');
+  const appendSubName = (name: string): string => [name, label].filter(Boolean).join(' ');
   /**
    * 用管道分隔非空命名片段。
    *
@@ -54,6 +56,6 @@ export function formatProxyName(proxy: ProxyNode, countryCode: string, sequence:
    */
   const joinNameParts = (...parts: string[]): string => parts.filter(Boolean).join(' | ');
 
-  const retained = extractRetainKeywords(proxy.name);
+  const retained = extractRetainKeywords(originalName);
   return joinNameParts(baseName, appendSubName(retained.join(' ')));
 }

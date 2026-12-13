@@ -63,7 +63,15 @@ test('native config test resolves oixCloud without a token or an existing provid
         port: 443,
         uuid: '00000000-0000-4000-8000-000000000001',
       },
+      {
+        name: 'HK 01 | oixCloud Fusion',
+        type: 'anytls',
+        server: '127.0.0.1',
+        port: 443,
+        password: 'test-only',
+      },
       ...[
+        ['US 01 | oixCloud Edge', '🛡️ 亚太中转'],
         ['自建 SG', '🛡️ 亚太中转'],
         ['自建 JP', '🛡️ 亚太中转'],
       ].map(([name, dialer]) => ({
@@ -96,6 +104,9 @@ test('native config test resolves oixCloud without a token or an existing provid
   }
   const nativeGroups = config['proxy-groups'].filter(({ name }) => nativeGroupNames.has(name));
   assert.ok(nativeGroupNames.has(optimizedAsia.name));
+  assert.ok(nativeGroupNames.has('✈️ oixCloud Fusion'));
+  assert.equal(fallback.proxies![0], '✈️ oixCloud Fusion 亚太');
+  assert.ok(nativeGroupNames.has('✈️ oixCloud Fusion 亚太'));
   assert.deepEqual(config['proxy-providers'], {
     oixCloud: { type: 'file', path: './proxy_provider/oixCloud' },
   });

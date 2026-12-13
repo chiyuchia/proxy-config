@@ -68,6 +68,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -89,6 +91,8 @@ proxy-groups:
     type: select
     proxies:
       - "🛡️ 亚太 Fallback"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ 吹雪云"
@@ -105,8 +109,9 @@ proxy-groups:
     lazy: false
     max-failed-times: 3
     expected-status: 204
-    # 仅按固定子组顺序回退，不追加注入节点；Mihomo 补入 oixCloud Optimized 亚太。
+    # 仅引用亚太测速组，避免手动选择的跨区节点进入自动回退。
     proxies:
+      - "✈️ oixCloud Fusion 亚太"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
 
@@ -117,6 +122,8 @@ proxy-groups:
         exclude-dialer: true
     type: select
     proxies:
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ 吹雪云"
@@ -136,6 +143,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -156,6 +165,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -176,6 +187,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -197,6 +210,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -217,6 +232,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -237,6 +254,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -257,6 +276,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -277,6 +298,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -298,6 +321,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -318,6 +343,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -338,6 +365,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -359,6 +388,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -379,6 +410,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -401,6 +434,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -421,6 +456,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -441,6 +478,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -462,6 +501,8 @@ proxy-groups:
       - "🇯🇵 日本节点"
       - "🇼🇸 台湾节点"
       - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ oixCloud Fusion"
       - "✈️ 吹雪云 亚太"
       - "✈️ 良心云 亚太"
       - "✈️ oixCloud Edge"
@@ -510,32 +551,13 @@ proxy-groups:
     type: select
     filter: "^(?!.*(港|HK|hk|Hong Kong|HongKong|hongkong|美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States|UnitedStates|🇺🇲|新加坡|坡|狮城|SG|Singapore|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan|台|新北|彰化|TW|Taiwan)).*"
 
-  - name: "✈️ oixCloud Edge"
-    x-substore:
-      members:
-        mode: append
-    type: select
-    filter: "(oixCloud Edge)"
-
-  - name: "✈️ 吹雪云"
-    x-substore:
-      members:
-        mode: append
-    type: select
-    filter: "(吹雪云)"
-
-  - name: "✈️ 良心云"
-    x-substore:
-      members:
-        mode: append
-    type: select
-    filter: "(良心云)"
-
-  - name: "✈️ 吹雪云 亚太"
-    x-substore:
+  - name: "✈️ oixCloud Fusion 亚太"
+    x-substore: &fusion_source
       members:
         mode: replace
         exclude-dialer: true
+        omit-empty: true
+        priority: 1
     # 公共测速参数在此定义，后续测速组通过 YAML 合并键复用。
     <<: &url_test_defaults
       type: url-test
@@ -546,6 +568,43 @@ proxy-groups:
       tolerance: 100 # 延迟改善超过 100 ms 再切换，减少小幅波动导致的频繁换点。
       max-failed-times: 3
       expected-status: 204
+    filter: '(?i)^(?=.*oixCloud Fusion)(?=.*(?:^|\s)(?:HK|SG|JP|TW)(?:\s|-|$)).*'
+
+  - name: "✈️ oixCloud Fusion"
+    x-substore: *fusion_source
+    type: select
+    filter: "(oixCloud Fusion)"
+
+  - name: "✈️ oixCloud Edge"
+    x-substore:
+      members:
+        mode: append
+        priority: 2
+    type: select
+    filter: "(oixCloud Edge)"
+
+  - name: "✈️ 吹雪云"
+    x-substore:
+      members:
+        mode: append
+        priority: 2
+    type: select
+    filter: "(吹雪云)"
+
+  - name: "✈️ 良心云"
+    x-substore:
+      members:
+        mode: append
+        priority: 2
+    type: select
+    filter: "(良心云)"
+
+  - name: "✈️ 吹雪云 亚太"
+    x-substore:
+      members:
+        mode: replace
+        exclude-dialer: true
+    <<: *url_test_defaults
     # 仅筛选 HK、SG、JP、TW 地区且名称包含“电信”的节点；不限制协议类型。
     filter: '(?i)^(?=.*吹雪云)(?=.*电信)(?=.*(?:^|\s)(?:HK|SG|JP|TW)(?:\s|-)).*'
 
