@@ -23,6 +23,9 @@ export function formatProxyName(
   sequence: number,
   label: string,
 ): string {
-  const detail = [...extractRetainKeywords(originalName), label].filter(Boolean).join(' ');
+  const keywords = extractRetainKeywords(originalName).filter(
+    (keyword) => label !== `oixCloud ${keyword.toUpperCase()}`,
+  );
+  const detail = [...keywords, label].filter(Boolean).join(' ');
   return formatNodeName(countryCode, sequence, detail);
 }

@@ -135,6 +135,12 @@ function updateGroup(
   proxiesByName: Map<string, ProxyNode>,
 ): FinalProxyGroup {
   const { 'x-substore': metadata, ...output } = group;
+  // 注入节点已按原始 filter 筛选，额外的线路限制只交给内核筛选 use 成员。
+  if (policy.providerFilter) {
+    output.filter = hasText(group.filter)
+      ? `^(?=.*(?:${policy.providerFilter}))(?=.*(?:${group.filter})).*`
+      : policy.providerFilter;
+  }
   if (policy.mode === 'manual') return output;
 
   // 已有真实节点也须符合协议/中转限制；手工组引用与内置策略保留，filter 仅筛新增节点。

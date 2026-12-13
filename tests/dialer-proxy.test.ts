@@ -74,19 +74,27 @@ test('eligible nodes use regional dialers while retaining names, fields and orde
   assert.deepEqual(assignDialerProxy(proxies), result);
 });
 
-test('only oixCloud Fusion removes the dialer, including after renaming', () => {
-  const proxies: ProxyNode[] = [
-    { name: '🇺🇸 美国 Fusion 1', _subName: 'oixCloud Edge', 'dialer-proxy': '旧中转' },
+test('oixCloud Fusion, IXP and CIA remove dialers before and after renaming', () => {
+  const direct = [
+    { name: '🇺🇸 美国 Fusion 1', _subName: 'oixCloud Edge' },
     { name: '🇭🇰 HK 01 | oixCloud Fusion', _subName: 'oixCloud Edge' },
+    { name: '香港 IXP 1', _subName: 'oixCloud' },
+    { name: '🇺🇸 US 01 | oixCloud CIA', _subName: 'oixCloud' },
+  ];
+  const operator = loadOperator();
+  for (const proxy of operator(direct.map((node) => ({ ...node, 'dialer-proxy': '旧中转' })))) {
+    assert.ok(!Object.hasOwn(proxy, 'dialer-proxy'), proxy.name);
+  }
+  const others = operator([
     { name: 'US Confusion', _subName: 'oixCloud Edge' },
+    { name: 'US SPECIAL', _subName: 'oixCloud' },
     { name: '美国 Fusion 1', _subName: '其他订阅' },
     { name: '美国 Fusion 1', _subName: '自建节点', type: 'ss' },
-  ];
-  const result = loadOperator()(proxies);
-  for (const proxy of result.slice(0, 2)) assert.ok(!Object.hasOwn(proxy, 'dialer-proxy'));
-  assert.equal(result[2]['dialer-proxy'], '🛡️ 亚太中转');
-  assert.equal(result[3]['dialer-proxy'], '🛡️ 美西中转');
-  assert.equal(result[4]['dialer-proxy'], '🛡️ 美西中转');
+  ]);
+  assert.deepEqual(
+    Array.from(others, (p) => p['dialer-proxy']),
+    ['🛡️ 亚太中转', '🛡️ 亚太中转', '🛡️ 美西中转', '🛡️ 美西中转'],
+  );
 });
 
 test('self-hosted subscription non-SS nodes preserve their fields including existing dialers', () => {

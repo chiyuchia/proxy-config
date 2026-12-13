@@ -6,10 +6,14 @@ import type { ProxyNode } from './types.ts';
  * @param {Object} proxy 来源节点，包含 name 和可选的 _subName。
  * @returns {string|undefined} 线路对应的分组标签，其他订阅返回 undefined。
  */
-export function oixCloudGroup(proxy: ProxyNode): 'oixCloud Edge' | 'oixCloud Fusion' | undefined {
+export function oixCloudGroup(
+  proxy: ProxyNode,
+): `oixCloud ${'Edge' | 'Fusion' | 'IXP' | 'CIA'}` | undefined {
   if (proxy._subName === 'oixCloud Fusion') return 'oixCloud Fusion';
   if (proxy._subName !== 'oixCloud Edge' && proxy._subName !== 'oixCloud') return undefined;
-  return /(?:^|[^a-z0-9])fusion(?:$|[^a-z0-9])/i.test(proxy.name)
-    ? 'oixCloud Fusion'
-    : 'oixCloud Edge';
+  const line = /(?:^|[^a-z0-9])(fusion|ixp|cia)(?:$|[^a-z0-9])/i
+    .exec(proxy.name)?.[1]
+    .toUpperCase();
+  if (line === 'IXP' || line === 'CIA') return `oixCloud ${line}`;
+  return line === 'FUSION' ? 'oixCloud Fusion' : 'oixCloud Edge';
 }

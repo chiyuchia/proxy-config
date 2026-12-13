@@ -288,6 +288,31 @@ test('omit-empty prunes optional local groups and their references but keeps dyn
   assert.deepEqual(groups[0].proxies, ['可选', '保留', '远程', '动态']);
 });
 
+test('provider filters restrict dynamic members without narrowing injected nodes', () => {
+  const source = { use: ['managed'], ...policy('append', { 'provider-filter': 'Fusion|IXP|CIA' }) };
+  const groups = freezeDeep([
+    { name: '全部', ...source },
+    { name: '香港', filter: 'HK|香港', ...source },
+  ]);
+  const [all, hk] = updateGroupMembers(groups, [
+    { name: '自建 HK' },
+    { name: 'US Edge | 其他机场' },
+  ]);
+  assert.deepEqual(all.proxies, ['自建 HK', 'US Edge | 其他机场']);
+  assert.deepEqual(hk.proxies, ['自建 HK']);
+  const names = ['香港 DMIT 1', 'HK Edge', '香港 Fusion 1', 'HK IXP 1', 'US CIA 1'];
+  const allFilter = new RegExp(all.filter!);
+  const hkFilter = new RegExp(hk.filter!);
+  assert.deepEqual(
+    names.filter((name) => allFilter.test(name)),
+    names.slice(2),
+  );
+  assert.deepEqual(
+    names.filter((name) => hkFilter.test(name)),
+    names.slice(2, 4),
+  );
+});
+
 test('template exclusions preserve the proxy array and never affect provider members', () => {
   const proxies = [{ name: 'a1' }, { name: 'A2' }, { name: 'B' }];
   const provider = { type: 'inline', payload: structuredClone(proxies) };
@@ -379,6 +404,21 @@ test('all group declarations are validated before any config or provider mutatio
       'missing provider use',
       { ...policy('append', { 'filter-provider-only': true }), filter: 'Fusion' },
       'filter-provider-only',
+    ],
+    [
+      'provider filter without use',
+      policy('append', { 'provider-filter': 'Fusion' }),
+      'provider-filter',
+    ],
+    [
+      'blank provider filter',
+      { ...policy('append', { 'provider-filter': ' ' }), use: ['managed'] },
+      'provider-filter',
+    ],
+    [
+      'non-string provider filter',
+      { ...policy('append', { 'provider-filter': false }), use: ['managed'] },
+      'provider-filter',
     ],
     ['string omit-empty', policy('replace', { 'omit-empty': 'true' }), 'omit-empty'],
     ['string priority', policy('replace', { priority: '1' }), 'priority'],

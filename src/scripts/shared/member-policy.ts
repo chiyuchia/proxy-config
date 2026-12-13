@@ -13,6 +13,7 @@ export interface MemberPolicy {
   mode: MemberMode;
   excludeDialer: boolean;
   filterProviderOnly: boolean;
+  providerFilter?: string;
   omitEmpty: boolean;
   priority?: number;
   types: Set<string> | null;
@@ -23,6 +24,7 @@ const MEMBER_FIELDS = new Set([
   'mode',
   'exclude-dialer',
   'filter-provider-only',
+  'provider-filter',
   'omit-empty',
   'priority',
   'types',
@@ -62,7 +64,7 @@ function requireMap(
 
 /**
  * 校验并读取 x-substore.members，规范化协议列表及可选的中转排除开关。
- * 每组必须显式声明 mode；可选限制只作用于当前注入节点，不修改原声明。
+ * 每组必须显式声明 mode，provider-filter 仅作用于 use 引入的节点。
  * @preserve
  * @param {Object} group 含 x-substore.members 映射的代理组。
  * @returns {Object} 成员策略；excludeDialer 和 omitEmpty 默认为 false，types 去除首尾空白并转为小写集合，
@@ -97,6 +99,13 @@ export function readMemberPolicy(group: ProxyGroup): MemberPolicy {
   ) {
     policyError(group, `${field}.filter-provider-only`, '需要同时配置 use 和 filter');
   }
+  const providerFilter = policy['provider-filter'];
+  if (
+    providerFilter !== undefined &&
+    (!group.use?.length || typeof providerFilter !== 'string' || !providerFilter.trim())
+  ) {
+    policyError(group, `${field}.provider-filter`, '需要配置 use 和非空的 provider 筛选表达式');
+  }
   const priority = policy.priority;
   if (
     priority !== undefined &&
@@ -120,6 +129,7 @@ export function readMemberPolicy(group: ProxyGroup): MemberPolicy {
     mode: policy.mode as MemberMode,
     excludeDialer: policy['exclude-dialer'] === true,
     filterProviderOnly,
+    providerFilter,
     omitEmpty: policy['omit-empty'] === true,
     priority,
     types,

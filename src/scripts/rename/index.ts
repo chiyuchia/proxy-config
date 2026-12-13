@@ -1,6 +1,6 @@
 /**
  * @file 节点重命名主流程：过滤、地区识别、分组编号、命名与排序。
- * 使用固定命名规则，日志对象由调用者提供，oixCloud 的两类线路分别编号。
+ * 使用固定命名规则，日志对象由调用者提供，oixCloud 的各类线路分别编号。
  */
 
 import { oixCloudGroup } from '../shared/oixcloud.ts';

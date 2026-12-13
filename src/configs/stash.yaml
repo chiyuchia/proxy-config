@@ -1,6 +1,8 @@
 # Stash 专用差异源；构建时与 base.yaml 合并为 dist/stash.yaml，再由 Sub-Store 注入节点并覆写。
 $profile: stash
 
+x-substore-exclude-filter: '(?i)(?:^|\s)oixCloud Edge(?:\s|$)'
+
 # Stash 使用国内 DNS，并为 oixCloud 域名单独指定解析。
 dns:
   nameserver:
