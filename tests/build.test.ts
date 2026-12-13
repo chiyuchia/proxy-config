@@ -136,7 +136,11 @@ test('invalid sources fail the build before replacing any existing asset', async
       /src\/configs\/stash.yaml 读取或解析失败/,
     ],
     ['injected nodes in source', `${source}\nproxies: []\n`, /配置源不能包含 proxies/],
-    ['missing group reference', `${source}\nrules: [MATCH,missing]\n`, /规则引用了不存在的策略/],
+    [
+      'missing group reference',
+      stringify({ $profile: 'stash', rules: ['MATCH,missing'] }),
+      /规则引用了不存在的策略/,
+    ],
     [
       'invalid member declaration',
       stringify({
