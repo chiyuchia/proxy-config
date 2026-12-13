@@ -503,6 +503,11 @@ test('live profiles share group definitions and menu order except for the Mihomo
       asiaGroups.splice(1, 0, '✈️ oixCloud Optimized 亚太');
     }
     const expected = [...asiaGroups, ...allGroups];
+    const final = loadScript('dist/config-overwrite.js').main({
+      ...config,
+      proxies: [{ name: '🇭🇰 HK 01 | oixCloud Fusion', type: 'anytls' }],
+    });
+    const finalGroups = new Map(final['proxy-groups'].map((group) => [group.name, group]));
     assert.deepEqual(
       config['proxy-groups'].map((g) => g.name).filter((n) => n.startsWith('✈️ ')),
       [...allGroups, ...asiaGroups],
@@ -519,6 +524,8 @@ test('live profiles share group definitions and menu order except for the Mihomo
                 )
               : expected;
         assert.deepEqual(airports, menu, name);
+        const members = finalGroups.get(name)!.proxies!;
+        assert.deepEqual(plain(members.filter((member) => member.startsWith('✈️ '))), menu, name);
       }
       assert.doesNotMatch(name, /VikingLinks/i);
       assert.ok(proxies.every((member) => !/VikingLinks/i.test(member)));
@@ -656,15 +663,18 @@ test('managed names preserve carrier numbers and the provider filters still sele
     replacement: target.replace(/\$\{(\d+)\}/g, (_, n) => '$' + n),
   }));
   const cases = [
-    ['🇭🇰 香港 DMIT 1', '🇭🇰 HK 01 | DMIT oixCloud Edge', 'Edge'],
-    ['🇭🇰 香港 Edge 1', '🇭🇰 HK 01 | Edge oixCloud Edge', 'Edge'],
-    ['🇭🇰 香港 PCCW-HKT', '🇭🇰 HK 01 | PCCW-HKT oixCloud Edge', 'Edge'],
-    ['🇸🇬 新加坡 New Carrier 17', '🇸🇬 SG 17 | New Carrier oixCloud Edge', 'Edge'],
-    ['🇨🇳 台湾 Fusion 02', '🇼🇸 TW 02 | oixCloud Fusion', 'Fusion'],
-    ['🇲🇾 马来西亚 Fusion 3', '🇲🇾 MY 03 | oixCloud Fusion', 'Fusion'],
-    ['🇯🇵 日本 Fusion Advanced 11', '🇯🇵 JP 11 | Advanced oixCloud Fusion', 'Fusion'],
-    ['🇭🇰 香港 CIA 1', '🇭🇰 HK 01 | CIA oixCloud Optimized', 'Optimized'],
-    ['🇭🇰 香港 IXP 1', '🇭🇰 HK 01 | IXP oixCloud Optimized', 'Optimized'],
+    ['🇺🇸 美国 CIA 1', '🇺🇸 US 01 | OixCloud CIA', 'Optimized'],
+    ['美国 CIA 1', '🇺🇸 US 01 | OixCloud CIA', 'Optimized'],
+    ['🇩🇪 德国 CIA', '🇩🇪 DE 01 | OixCloud CIA', 'Optimized'],
+    ['🇭🇰 香港 IXP 1', '🇭🇰 HK 01 | OixCloud IXP', 'Optimized'],
+    ['🇭🇰 香港 DMIT 1', '🇭🇰 HK 01 | OixCloud DMIT', 'Edge'],
+    ['🇭🇰 香港 Edge 1', '🇭🇰 HK 01 | OixCloud Edge', 'Edge'],
+    ['🇭🇰 香港 PCCW-HKT', '🇭🇰 HK 01 | OixCloud PCCW-HKT', 'Edge'],
+    ['🇸🇬 新加坡 New Carrier 17', '🇸🇬 SG 17 | OixCloud New Carrier', 'Edge'],
+    ['🇨🇳 台湾 Fusion 02', '🇼🇸 TW 02 | OixCloud Fusion', 'Fusion'],
+    ['🇲🇾 马来西亚 Fusion 3', '🇲🇾 MY 03 | OixCloud Fusion', 'Fusion'],
+    ['🇲🇽 墨西哥 Fusion 2', '🇲🇽 MX 02 | OixCloud Fusion', 'Fusion'],
+    ['🇯🇵 日本 Fusion Advanced 11', '🇯🇵 JP 11 | OixCloud Fusion Advanced', 'Fusion'],
   ];
   const groups = mihomo['proxy-groups'].filter((g) =>
     ['✈️ oixCloud Edge', '✈️ oixCloud Fusion', '✈️ oixCloud Optimized'].includes(g.name),

@@ -13,17 +13,12 @@ export function oixCloudNameRules(): { pattern: string; target: string }[] {
     const region = aliases.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
     return {
       pattern: String.raw`(?i)^(?:[🇦-🇿]{2}\s+)?(?:${region})\s+([^|]+?)(?:\s+([0-9]+))?$`,
-      target: formatNodeName(code, '${2}', '${1}'),
+      target: formatNodeName(code, '${2}', 'OixCloud ${1}'),
     };
   });
-  const prefix = String.raw`^\S+ [A-Z]{2} [0-9]+ \| `;
   return [
     ...regions,
     { pattern: String.raw`^(\S+ [A-Z]{2})  \| `, target: '${1} 01 | ' },
     { pattern: String.raw`^(\S+ [A-Z]{2}) ([0-9]) \| `, target: '${1} 0${2} | ' },
-    { pattern: `(?i)(${prefix})(Fusion|GIA)$`, target: '${1}oixCloud ${2}' },
-    { pattern: `(?i)(${prefix})(Fusion|GIA) (.+)$`, target: '${1}${3} oixCloud ${2}' },
-    { pattern: `(?i)(${prefix}(?:CIA|IXP))$`, target: '${1} oixCloud Optimized' },
-    { pattern: `(${prefix}(?!.*oixCloud).+)$`, target: '${1} oixCloud Edge' },
   ];
 }
