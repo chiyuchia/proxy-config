@@ -446,15 +446,9 @@ test('live profiles share group definitions and menu order except for the Mihomo
   );
 
   const groups = new Map(stash['proxy-groups'].map((group) => [group.name, group]));
-  const airportMenu = [
-    '✈️ oixCloud Fusion',
-    '✈️ oixCloud Edge',
-    '✈️ 吹雪云',
-    '✈️ 良心云',
-    '✈️ oixCloud Fusion 亚太',
-    '✈️ 吹雪云 亚太',
-    '✈️ 良心云 亚太',
-  ];
+  const asia = ['✈️ oixCloud Fusion 亚太', '✈️ 吹雪云 亚太', '✈️ 良心云 亚太'];
+  const general = ['✈️ oixCloud Fusion', '✈️ oixCloud Edge', '✈️ 吹雪云', '✈️ 良心云'];
+  const airportMenu = [...asia, ...general];
   const asiaRelays = airportMenu.filter((name) => name !== '✈️ oixCloud Edge');
   assert.ok(!groups.has('🛡️ Edge 中转'));
   assert.deepEqual(groups.get('🛡️ 亚太中转')!.proxies, ['🛡️ 亚太 Fallback', ...asiaRelays]);
@@ -502,21 +496,23 @@ test('live profiles share group definitions and menu order except for the Mihomo
   assert.equal(groups.get('✈️ oixCloud Edge')!.type, 'select');
   assert.equal(groups.get('✈️ oixCloud Edge')!.filter, '(oixCloud Edge)');
   for (const config of [mihomo, stash]) {
-    const expected = [...airportMenu];
+    const allGroups = [...general];
+    const asiaGroups = [...asia];
     if (config === mihomo) {
-      expected.splice(expected.indexOf('✈️ oixCloud Edge'), 0, '✈️ oixCloud Optimized');
-      expected.splice(expected.indexOf('✈️ 吹雪云 亚太'), 0, '✈️ oixCloud Optimized 亚太');
+      allGroups.splice(1, 0, '✈️ oixCloud Optimized');
+      asiaGroups.splice(1, 0, '✈️ oixCloud Optimized 亚太');
     }
+    const expected = [...asiaGroups, ...allGroups];
     assert.deepEqual(
       config['proxy-groups'].map((g) => g.name).filter((n) => n.startsWith('✈️ ')),
-      expected,
+      [...allGroups, ...asiaGroups],
     );
     for (const { name, proxies = [] } of config['proxy-groups']) {
       const airports = proxies.filter((member) => member.startsWith('✈️ '));
       if (airports.length) {
         const menu =
           name === '🛡️ 亚太 Fallback'
-            ? expected.filter((n) => n.endsWith(' 亚太'))
+            ? asiaGroups
             : name.startsWith('🛡️')
               ? expected.filter(
                   (n) => n !== '✈️ oixCloud Edge' && n !== '✈️ oixCloud Optimized 亚太',
@@ -645,6 +641,41 @@ test('Mihomo reads Edge and Fusion exclusively from oixCloud while Stash keeps t
       [...asia, ...abroad, ...others].filter((n) => filter.test(n)),
       expected,
     );
+  }
+});
+
+test('managed names preserve carrier numbers and the provider filters still select the right lines', () => {
+  const { mihomo } = liveConfigs();
+  loadScript('dist/config-overwrite.js').main(mihomo);
+  const override = mihomo['proxy-providers']!.oixCloud.override as {
+    'proxy-name': { pattern: string; target: string }[];
+  };
+  // regexp2 的编号捕获组使用 ${1}，JavaScript 替换串使用 $1。
+  const rules = override['proxy-name'].map(({ pattern, target }) => ({
+    match: new RegExp(pattern.replace(/^\(\?i\)/, ''), pattern.startsWith('(?i)') ? 'iu' : 'u'),
+    replacement: target.replace(/\$\{(\d+)\}/g, (_, n) => '$' + n),
+  }));
+  const cases = [
+    ['🇭🇰 香港 DMIT 1', '🇭🇰 HK 01 | DMIT oixCloud Edge', 'Edge'],
+    ['🇭🇰 香港 Edge 1', '🇭🇰 HK 01 | Edge oixCloud Edge', 'Edge'],
+    ['🇭🇰 香港 PCCW-HKT', '🇭🇰 HK 01 | PCCW-HKT oixCloud Edge', 'Edge'],
+    ['🇸🇬 新加坡 New Carrier 17', '🇸🇬 SG 17 | New Carrier oixCloud Edge', 'Edge'],
+    ['🇨🇳 台湾 Fusion 02', '🇼🇸 TW 02 | oixCloud Fusion', 'Fusion'],
+    ['🇲🇾 马来西亚 Fusion 3', '🇲🇾 MY 03 | oixCloud Fusion', 'Fusion'],
+    ['🇯🇵 日本 Fusion Advanced 11', '🇯🇵 JP 11 | Advanced oixCloud Fusion', 'Fusion'],
+    ['🇭🇰 香港 CIA 1', '🇭🇰 HK 01 | CIA oixCloud Optimized', 'Optimized'],
+    ['🇭🇰 香港 IXP 1', '🇭🇰 HK 01 | IXP oixCloud Optimized', 'Optimized'],
+  ];
+  const groups = mihomo['proxy-groups'].filter((g) =>
+    ['✈️ oixCloud Edge', '✈️ oixCloud Fusion', '✈️ oixCloud Optimized'].includes(g.name),
+  );
+  for (const [raw, expected, group] of cases) {
+    const renamed = rules.reduce((name, rule) => name.replace(rule.match, rule.replacement), raw);
+    assert.equal(renamed, expected);
+    const memberships = groups
+      .filter((g) => new RegExp(g.filter!.replace(/^\(\?i\)/, ''), 'i').test(renamed))
+      .map((g) => g.name);
+    assert.deepEqual(plain(memberships), ['✈️ oixCloud ' + group]);
   }
 });
 
@@ -995,7 +1026,7 @@ test('rename then dialer exposes Fusion as a direct first hop for Edge on both c
     assert.equal(groups.get('🛡️ 亚太中转')!.proxies![0], '🛡️ 亚太 Fallback');
     assert.equal(groups.get('🛡️ 亚太 Fallback')!.proxies![0], '✈️ oixCloud Fusion 亚太');
     assert.deepEqual(plain(groups.get('✈️ oixCloud Fusion 亚太')!.proxies), imported);
-    assert.equal(groups.get('🛡️ 美西中转')!.proxies![0], '✈️ oixCloud Fusion');
+    assert.equal(groups.get('🛡️ 美西中转')!.proxies![0], '✈️ oixCloud Fusion 亚太');
     for (const relay of ['🛡️ 亚太中转', '🛡️ 美西中转']) {
       const members = groups.get(relay)!.proxies!;
       assert.ok(members.includes('✈️ oixCloud Fusion'));
@@ -1070,7 +1101,12 @@ test('non-Asian imported Fusion remains selectable in Stash without becoming the
   const groups = new Map(main(stash)['proxy-groups'].map((g) => [g.name, g]));
   assert.ok(!groups.has('✈️ oixCloud Fusion 亚太'));
   assert.deepEqual(plain(groups.get('✈️ oixCloud Fusion')!.proxies), [proxies[0].name]);
-  assert.equal(groups.get('🛡️ 美西中转')!.proxies![0], '✈️ oixCloud Fusion');
+  const west = groups.get('🛡️ 美西中转')!.proxies!;
+  assert.deepEqual(plain(west.slice(0, 3)), [
+    '✈️ 吹雪云 亚太',
+    '✈️ 良心云 亚太',
+    '✈️ oixCloud Fusion',
+  ]);
   assert.ok(groups.get('🛡️ 亚太 Fallback')!.proxies!.every((name) => !name.includes('Fusion')));
 });
 

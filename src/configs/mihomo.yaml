@@ -8,6 +8,7 @@ proxy-providers:
     type: file
     path: ./proxy_provider/oixCloud
     override:
+      proxy-name: { $rename: oixCloud }
       # 部分 Edge 只标注运营商，按线路类型排除可作中转入口的节点。
       override-expr:
         - '(select(.name | test("(?i)\\b(Fusion|IXP|CIA|GIA)\\b") | not) | .dialer-proxy) = "🛡️ 亚太中转"'

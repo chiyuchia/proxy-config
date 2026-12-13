@@ -6,6 +6,7 @@
 import { checkConfigKey, configError, copyConfigValue, requireArray } from './value.ts';
 import { isConfigMap } from '../../src/scripts/shared/value.ts';
 import { checkGroupNames } from './validation.ts';
+import { oixCloudNameRules } from './provider-names.ts';
 import type { ConfigMap } from '../../src/scripts/shared/types.ts';
 
 type NamedConfigMap = ConfigMap & { name: string };
@@ -96,6 +97,13 @@ function patchConfigArray(original: unknown, patch: ConfigMap, path: string): un
  */
 export function mergeConfigValue(original: unknown, patch: unknown, path: string = ''): unknown {
   if (!isConfigMap(patch)) return copyConfigValue(patch);
+  if (
+    path === 'proxy-providers.oixCloud.override.proxy-name' &&
+    patch.$rename === 'oixCloud' &&
+    Object.keys(patch).length === 1
+  ) {
+    return oixCloudNameRules();
+  }
   if (Object.keys(patch).some((key) => key.startsWith('$'))) {
     return patchConfigArray(original, patch, path);
   }
