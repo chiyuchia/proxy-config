@@ -51,8 +51,11 @@ export interface MergedConfig extends ProxyConfig {
 }
 
 /** 保留输入的其他已知字段，更新组类型。 */
-export type OverwrittenConfig<T extends ProxyConfig = ProxyConfig> = Omit<T, 'proxy-groups'> &
-  ProxyConfig & { 'proxy-groups': FinalProxyGroup[] };
+export type OverwrittenConfig<T extends ProxyConfig = ProxyConfig> = Omit<
+  T,
+  'proxy-groups' | 'x-substore-exclude-filter'
+> &
+  ProxyConfig & { 'proxy-groups': FinalProxyGroup[]; 'x-substore-exclude-filter'?: never };
 
 /** 核心模块只依赖日志写入能力。 */
 export interface Logger {

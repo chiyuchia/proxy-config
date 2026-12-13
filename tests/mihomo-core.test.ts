@@ -104,9 +104,14 @@ test('native config test resolves oixCloud without a token or an existing provid
   }
   const nativeGroups = config['proxy-groups'].filter(({ name }) => nativeGroupNames.has(name));
   assert.ok(nativeGroupNames.has(optimizedAsia.name));
-  assert.ok(nativeGroupNames.has('✈️ oixCloud Fusion'));
   assert.equal(fallback.proxies![0], '✈️ oixCloud Fusion 亚太');
-  assert.ok(nativeGroupNames.has('✈️ oixCloud Fusion 亚太'));
+  for (const name of ['✈️ oixCloud Fusion', '✈️ oixCloud Fusion 亚太']) {
+    assert.ok(nativeGroupNames.has(name));
+    const group = groupsByName.get(name)!;
+    assert.deepEqual(group.use, ['oixCloud']);
+    assert.deepEqual(group.proxies, []);
+  }
+  assert.ok(config.proxies.every(({ name }) => !name.endsWith('oixCloud Fusion')));
   assert.deepEqual(config['proxy-providers'], {
     oixCloud: { type: 'file', path: './proxy_provider/oixCloud' },
   });

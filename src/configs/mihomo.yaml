@@ -8,6 +8,9 @@ proxy-providers:
     type: file
     path: ./proxy_provider/oixCloud
 
+# 托管 Fusion 由内核提供，排除同一订阅注入的第三方副本。
+x-substore-exclude-filter: '(?:^|\s)oixCloud Fusion$'
+
 # DNS 的共有项在 base.yaml，以下仅保留 Mihomo 差异。
 dns:
   nameserver-policy: # DNS 分流策略：精准匹配国内域名
@@ -202,6 +205,19 @@ proxy-groups:
 
   - name: "🌍 其他节点"
     use: *oix_provider
+
+  - name: "✈️ oixCloud Fusion 亚太"
+    <<: &fusion_provider
+      use: *oix_provider
+      proxies: []
+      x-substore:
+        members:
+          mode: manual
+    filter: '(?i)^(?=.*\bFusion\b)(?=.*(?:\b(?:HK|SG|JP|TW)\b|香港|新加坡|日本|台湾|台灣|Hong\s*Kong|Singapore|Japan|Taiwan|🇭🇰|🇸🇬|🇯🇵|🇹🇼)).*'
+
+  - name: "✈️ oixCloud Fusion"
+    <<: *fusion_provider
+    filter: '(?i)\bFusion\b'
 
   - name: "✈️ oixCloud Optimized"
     x-substore:

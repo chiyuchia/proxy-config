@@ -288,6 +288,39 @@ test('omit-empty prunes optional local groups and their references but keeps dyn
   assert.deepEqual(groups[0].proxies, ['可选', '保留', '远程', '动态']);
 });
 
+test('template exclusions preserve the proxy array and never affect provider members', () => {
+  const proxies = [{ name: 'a1' }, { name: 'A2' }, { name: 'B' }];
+  const provider = { type: 'inline', payload: structuredClone(proxies) };
+  const config = overwriteConfig({
+    'x-substore-exclude-filter': '(?ig)^A',
+    proxies,
+    'proxy-providers': { managed: provider },
+    'proxy-groups': [{ name: 'select', use: ['managed'], ...policy('append') }],
+  });
+  assert.equal(config.proxies, proxies);
+  assert.deepEqual(proxies, [{ name: 'B' }]);
+  assert.deepEqual(members(config, 'select'), ['B']);
+  assert.equal(config['proxy-providers'].managed, provider);
+  assert.equal(provider.payload.length, 3);
+  assert.equal(Object.hasOwn(config, 'x-substore-exclude-filter'), false);
+});
+
+test('invalid exclusions and excluded explicit references keep the entire input intact', () => {
+  for (const filter of [false, '', '  ', '[', '^A']) {
+    const config = {
+      'x-substore-exclude-filter': filter,
+      proxies: [{ name: 'A' }, { name: 'B' }],
+      'proxy-groups': [{ name: 'select', proxies: ['A'], ...policy('manual') }],
+    };
+    const before = structuredClone(config);
+    assert.throws(
+      () => overwriteConfig(config),
+      filter === '^A' ? /A/ : /x-substore-exclude-filter/,
+    );
+    assert.deepEqual(config, before);
+  }
+});
+
 test('empty optional groups cannot hide duplicate or reserved names', () => {
   const group = { name: '入口', filter: '^HK', ...policy('replace', { 'omit-empty': true }) };
   for (const config of [

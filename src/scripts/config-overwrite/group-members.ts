@@ -22,9 +22,9 @@ function hasText(value: unknown): value is string {
  * 编译失败时记录日志，返回 null，避免将无效筛选当作全量匹配。
  * @preserve
  * @param {string} filterText 非空的节点名称筛选表达式。
- * @returns {RegExp|null} 编译后的正则；语法或标记无效时为 null。
+ * @returns {Function|null} 独立匹配每个节点名称的函数；语法或标记无效时为 null。
  */
-function compileGroupFilter(filterText: string): RegExp | null {
+function compileGroupFilter(filterText: string): ((name: string) => boolean) | null {
   let flags = '';
   // Mihomo 支持的内联标记（如 (?i)）需转成 JavaScript RegExp 的 flags。
   const pattern = filterText.replace(/\(\?([dgimsuvy]+)\)/g, (_, inlineFlags) => {
@@ -33,11 +33,33 @@ function compileGroupFilter(filterText: string): RegExp | null {
   });
 
   try {
-    return new RegExp(pattern, flags);
+    const filter = new RegExp(pattern, flags);
+    return (name) => {
+      // g/y 正则携带游标；每个节点都必须从头匹配。
+      filter.lastIndex = 0;
+      return filter.test(name);
+    };
   } catch (error) {
     console.log(`[config-overwrite] 跳过无效 filter: ${filterText}, ${(error as Error).message}`);
     return null;
   }
+}
+
+/**
+ * 在所有组生成成员前排除模板指定的注入节点，保留其他节点及其顺序。
+ * @preserve
+ * @param {Object[]} proxies 注入节点，不修改原数组。
+ * @param {*} exclusion 模板的 x-substore-exclude-filter，省略时保留全部节点。
+ * @returns {Object[]} 可供本配置使用的节点。
+ * @throws {Error} 排除表达式为空或无效。
+ */
+export function filterInjectedProxies(proxies: ProxyNode[], exclusion: unknown): ProxyNode[] {
+  if (exclusion === undefined) return proxies;
+  const exclude = hasText(exclusion) && compileGroupFilter(exclusion);
+  if (!exclude) {
+    throw new Error('[config-overwrite] x-substore-exclude-filter 必须为有效的非空正则表达式');
+  }
+  return proxies.filter(({ name }) => !exclude(name));
 }
 
 /**
@@ -56,13 +78,7 @@ function matchingProxyNames(group: ProxyGroup, candidates: ProxyNode[]): string[
   // 无效筛选不能退回全量注入，否则可能将所有节点误放进专用组。
   if (!filter) return [];
 
-  return candidates
-    .filter(({ name }) => {
-      // g/y 正则携带游标；每个节点都必须从头匹配。
-      filter.lastIndex = 0;
-      return filter.test(name);
-    })
-    .map(({ name }) => name);
+  return candidates.filter(({ name }) => filter(name)).map(({ name }) => name);
 }
 
 /**

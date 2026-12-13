@@ -203,15 +203,24 @@ function liveConfigs(proxies?: ProxyNode[]): Record<'mihomo' | 'stash', MergedCo
 /**
  * 复制代理组并移除 Mihomo 独有的 oixCloud 差异，以比较两端共同定义及顺序。
  * @param {Object} config 含 proxy-groups 的客户端合并或最终配置。
- * @returns {Object[]} 去除独有组、其菜单引用和 oixCloud use 的代理组副本。
+ * @param {boolean} [withoutFusion=false] Stash 缺少可用 Fusion 时跳过托管组及其菜单引用。
+ * @returns {Object[]} 去除来源差异的代理组副本。
  */
-function sharedGroups(config: MergedConfig): ProxyGroup[] {
+function sharedGroups(config: MergedConfig, withoutFusion = false): ProxyGroup[] {
+  const fusion = '✈️ oixCloud Fusion';
+  const shared = (name: string) =>
+    !name.startsWith(mihomoOptimizedPrefix) &&
+    !(withoutFusion && name.startsWith(fusion)) &&
+    !name.endsWith(' | oixCloud Fusion');
   return plain(config['proxy-groups'])
-    .filter(({ name }) => !name.startsWith(mihomoOptimizedPrefix))
+    .filter(({ name }) => shared(name))
     .map((group) => {
-      if (group.proxies) {
-        group.proxies = group.proxies.filter((name) => !name.startsWith(mihomoOptimizedPrefix));
+      if (group.name.startsWith(fusion)) {
+        delete group.filter;
+        delete group.proxies;
+        delete group['x-substore'];
       }
+      if (group.proxies) group.proxies = group.proxies.filter(shared);
       if (group.use) {
         group.use = group.use.filter((name) => name !== 'oixCloud');
         if (!group.use.length) delete group.use;
@@ -510,7 +519,7 @@ test('the same injected nodes produce matching group members in both live profil
   for (const config of [mihomo, stash]) {
     loadScript('dist/config-overwrite.js').main(config);
   }
-  assert.deepEqual(sharedGroups(stash), sharedGroups(mihomo));
+  assert.deepEqual(sharedGroups(stash), sharedGroups(mihomo, true));
   for (const config of [mihomo, stash]) {
     assertOriginalNodesPreserved(config, proxies);
     const selector = config['proxy-groups'].find(({ name }) => name === '🚀 节点选择')!;
@@ -537,6 +546,50 @@ test('the same injected nodes produce matching group members in both live profil
     plain(mihomo['proxy-groups'].find(({ name }) => name === '✈️ oixCloud Optimized')!.use),
     ['oixCloud'],
   );
+});
+
+test('Mihomo reads Fusion exclusively from oixCloud while Stash keeps the imported nodes', () => {
+  const { main } = loadScript('dist/config-overwrite.js');
+  const fusion = '🇭🇰 HK 01 | oixCloud Fusion';
+  const other = '🇯🇵 日本 Fusion 1';
+  const nodes = [fusion, other, '🇸🇬 SG 01 | oixCloud Edge', 'HK 01 | oixCloud FusionPlus'].map(
+    (name) => ({ name, type: 'anytls' }),
+  );
+  const { mihomo, stash } = liveConfigs(nodes);
+  main(mihomo);
+  main(stash);
+  assertOriginalNodesPreserved(mihomo, nodes.slice(1));
+  assert.equal(Object.hasOwn(mihomo, 'x-substore-exclude-filter'), false);
+  assertOriginalNodesPreserved(stash, nodes);
+  assert.ok(mihomo['proxy-groups'].every((group) => !group.proxies?.includes(fusion)));
+  assert.ok(
+    stash['proxy-groups'].find((g) => g.name === '✈️ oixCloud Fusion')!.proxies!.includes(fusion),
+  );
+  const asia = [
+    '🇭🇰 香港 Fusion 1',
+    '🇨🇳 台湾 Fusion 3',
+    '🇸🇬 新加坡 Fusion 4',
+    '🇯🇵 日本 Fusion 7',
+    'HK Fusion 2',
+    'Japan fusion 1',
+    '台灣 Fusion 2',
+  ];
+  const abroad = ['🇺🇸 美国 Fusion 2', '英国 Fusion 1'];
+  const others = ['🇭🇰 香港 IXP 1', '🇯🇵 日本 CIA 2', 'HK Edge', '香港 FusionPlus 1', 'US Confusion'];
+  for (const [name, expected] of [
+    ['✈️ oixCloud Fusion 亚太', asia],
+    ['✈️ oixCloud Fusion', [...asia, ...abroad]],
+  ] as const) {
+    const group = mihomo['proxy-groups'].find((g) => g.name === name)!;
+    assert.deepEqual(plain(group.use), ['oixCloud']);
+    assert.deepEqual(plain(group.proxies), []);
+    assert.ok(group.filter?.startsWith('(?i)'));
+    const filter = new RegExp(group.filter!.slice(4), 'i');
+    assert.deepEqual(
+      [...asia, ...abroad, ...others].filter((n) => filter.test(n)),
+      expected,
+    );
+  }
 });
 
 test('both built templates work with the existing airport and transit node filters', async () => {
@@ -598,7 +651,6 @@ test('both built templates work with the existing airport and transit node filte
     ...chuxueOtherNodes,
   ];
   const expected = {
-    '✈️ oixCloud Fusion 亚太': fusionAsiaNames,
     '✈️ 良心云 亚太': proxies.slice(0, 4).map(({ name }) => name),
     '✈️ 吹雪云 亚太': chuxueAsiaNodes.map(({ name }) => name),
   };
@@ -607,7 +659,10 @@ test('both built templates work with the existing airport and transit node filte
     const merged = liveConfigs(proxies)[client];
     const overwrite = loadScript('dist/config-overwrite.js').main;
     const result = overwrite(merged);
-    for (const [name, members] of Object.entries(expected)) {
+    for (const [name, members] of Object.entries({
+      ...expected,
+      '✈️ oixCloud Fusion 亚太': client === 'mihomo' ? [] : fusionAsiaNames,
+    })) {
       const group = result['proxy-groups'].find((item) => item.name === name);
       assert.ok(group, `${client}: missing ${name}`);
       assert.equal(group.type, 'url-test');
@@ -877,23 +932,25 @@ test('rename then dialer exposes Fusion as a direct first hop for Edge on both c
   assert.equal(proxies.find((p) => p.name === edge)?.['dialer-proxy'], '🛡️ 亚太中转');
   const entrance = proxies.find((p) => p.name === fusion);
   assert.ok(entrance && !Object.hasOwn(entrance, 'dialer-proxy'));
-  for (const config of Object.values(liveConfigs(proxies))) {
+  for (const [client, config] of Object.entries(liveConfigs(proxies))) {
     const groups = new Map(main(config)['proxy-groups'].map((g) => [g.name, g]));
+    const imported = client === 'stash' ? [fusion] : [];
     assert.deepEqual(plain(groups.get('✈️ oixCloud Edge')!.proxies), [edge]);
-    assert.deepEqual(plain(groups.get('✈️ oixCloud Fusion')!.proxies), [fusion]);
+    assert.deepEqual(plain(groups.get('✈️ oixCloud Fusion')!.proxies), imported);
     assert.equal(groups.get('🛡️ 亚太中转')!.proxies![0], '🛡️ 亚太 Fallback');
     assert.equal(groups.get('🛡️ 亚太 Fallback')!.proxies![0], '✈️ oixCloud Fusion 亚太');
-    assert.deepEqual(plain(groups.get('✈️ oixCloud Fusion 亚太')!.proxies), [fusion]);
+    assert.deepEqual(plain(groups.get('✈️ oixCloud Fusion 亚太')!.proxies), imported);
     assert.equal(groups.get('🛡️ 美西中转')!.proxies![0], '✈️ oixCloud Fusion 亚太');
     for (const relay of ['🛡️ 亚太中转', '🛡️ 美西中转']) {
       const members = groups.get(relay)!.proxies!;
-      assert.ok(members.includes('✈️ oixCloud Fusion') && members.includes(fusion));
+      assert.ok(members.includes('✈️ oixCloud Fusion'));
+      assert.equal(members.includes(fusion), client === 'stash');
       assert.ok(!members.includes('✈️ oixCloud Edge') && !members.includes(edge));
     }
   }
 });
 
-test('both clients put Fusion nodes before other airports without moving private nodes', () => {
+test('only Stash ranks imported Fusion nodes and both clients preserve private node order', () => {
   const { main } = loadScript('dist/config-overwrite.js');
   const names = [
     '自建 HK',
@@ -909,30 +966,41 @@ test('both clients put Fusion nodes before other airports without moving private
     type: 'anytls',
     ...(name.endsWith('Edge') ? { 'dialer-proxy': '🛡️ 亚太中转' } : {}),
   }));
-  for (const config of Object.values(liveConfigs(proxies))) {
+  for (const [client, config] of Object.entries(liveConfigs(proxies))) {
     const groups = new Map(main(config)['proxy-groups'].map((g) => [g.name, g]));
     for (const name of ['🇭🇰 香港节点', '🚀 节点选择', '♊ Gemini', '🛡️ 亚太中转', '🛡️ 美西中转']) {
       const members = groups.get(name)!.proxies!.filter((node) => names.includes(node));
-      const expected = [names[0], names[5], names[2], names[6], names[1], names[3]];
+      const expected =
+        client === 'stash'
+          ? [names[0], names[5], names[2], names[6], names[1], names[3]]
+          : names.slice(0, 4);
       if (!name.startsWith('🛡️')) expected.push(names[4]);
       assert.deepEqual(plain(members), expected, name);
     }
-    assertOriginalNodesPreserved(config, proxies);
+    assertOriginalNodesPreserved(config, client === 'stash' ? proxies : proxies.slice(0, -2));
   }
 });
 
-test('missing or chained Fusion nodes leave no empty relay or menu references', () => {
+test('missing or chained local Fusion only removes Stash groups and references', () => {
   const { main } = loadScript('dist/config-overwrite.js');
   for (const proxies of [[], [{ name: 'HK 01 | oixCloud Fusion', 'dialer-proxy': 'DIRECT' }]]) {
     for (const [client, config] of Object.entries(liveConfigs(proxies))) {
       const groups = main(config)['proxy-groups'];
-      for (const group of groups) {
-        assert.ok(!group.name.startsWith('✈️ oixCloud Fusion'));
-        assert.ok(!group.proxies?.some((member) => member.startsWith('✈️ oixCloud Fusion')));
+      if (client === 'stash') {
+        for (const group of groups) {
+          assert.ok(!group.name.startsWith('✈️ oixCloud Fusion'));
+          assert.ok(!group.proxies?.some((member) => member.startsWith('✈️ oixCloud Fusion')));
+        }
+      } else {
+        for (const name of ['✈️ oixCloud Fusion', '✈️ oixCloud Fusion 亚太']) {
+          const group = groups.find((g) => g.name === name)!;
+          assert.deepEqual(plain(group.use), ['oixCloud']);
+          assert.deepEqual(plain(group.proxies), []);
+        }
       }
       const fallback = groups.find(({ name }) => name === '🛡️ 亚太 Fallback')!;
       assert.deepEqual(plain(fallback.proxies), [
-        ...(client === 'mihomo' ? ['✈️ oixCloud Optimized 亚太'] : []),
+        ...(client === 'mihomo' ? ['✈️ oixCloud Fusion 亚太', '✈️ oixCloud Optimized 亚太'] : []),
         '✈️ 吹雪云 亚太',
         '✈️ 良心云 亚太',
       ]);
@@ -940,16 +1008,15 @@ test('missing or chained Fusion nodes leave no empty relay or menu references', 
   }
 });
 
-test('non-Asian Fusion remains selectable without becoming the Asia fallback', () => {
+test('non-Asian imported Fusion remains selectable in Stash without becoming the Asia fallback', () => {
   const { main } = loadScript('dist/config-overwrite.js');
   const proxies = [{ name: 'US 01 | oixCloud Fusion', type: 'anytls' }];
-  for (const config of Object.values(liveConfigs(proxies))) {
-    const groups = new Map(main(config)['proxy-groups'].map((g) => [g.name, g]));
-    assert.ok(!groups.has('✈️ oixCloud Fusion 亚太'));
-    assert.deepEqual(plain(groups.get('✈️ oixCloud Fusion')!.proxies), [proxies[0].name]);
-    assert.equal(groups.get('🛡️ 美西中转')!.proxies![0], '✈️ oixCloud Fusion');
-    assert.ok(groups.get('🛡️ 亚太 Fallback')!.proxies!.every((name) => !name.includes('Fusion')));
-  }
+  const { stash } = liveConfigs(proxies);
+  const groups = new Map(main(stash)['proxy-groups'].map((g) => [g.name, g]));
+  assert.ok(!groups.has('✈️ oixCloud Fusion 亚太'));
+  assert.deepEqual(plain(groups.get('✈️ oixCloud Fusion')!.proxies), [proxies[0].name]);
+  assert.equal(groups.get('🛡️ 美西中转')!.proxies![0], '✈️ oixCloud Fusion');
+  assert.ok(groups.get('🛡️ 亚太 Fallback')!.proxies!.every((name) => !name.includes('Fusion')));
 });
 
 test('self-hosted SS dialers and renamed airport nodes preserve final grouping in both clients', () => {
@@ -1076,7 +1143,9 @@ test('self-hosted SS dialers and renamed airport nodes preserve final grouping i
     );
     overwrite(config);
     const groups = new Map(config['proxy-groups'].map((group) => [group.name, group]));
-    assertOriginalNodesPreserved(config, proxies);
+    const expectedNodes =
+      client === 'stash' ? proxies : proxies.filter((p) => p.server !== 'fusion.example.com');
+    assertOriginalNodesPreserved(config, expectedNodes);
     assert.deepEqual(config.rules, originalRules, `${client}: rule priority remains intact`);
     for (const [name, originalMembers] of originalGroups) {
       assert.deepEqual(
@@ -1085,7 +1154,7 @@ test('self-hosted SS dialers and renamed airport nodes preserve final grouping i
         `${client}: ${name} retains its configured candidate order`,
       );
     }
-    for (const proxy of proxies) {
+    for (const proxy of expectedNodes) {
       if (proxy['dialer-proxy']) {
         assert.ok(
           proxy['dialer-proxy'] === 'DIRECT' || groups.has(proxy['dialer-proxy']),
@@ -1128,7 +1197,7 @@ test('self-hosted SS dialers and renamed airport nodes preserve final grouping i
           'chuxue-cu.example.com',
         ],
       ],
-      ['✈️ oixCloud Fusion', ['fusion.example.com']],
+      ['✈️ oixCloud Fusion', client === 'stash' ? ['fusion.example.com'] : []],
       ['✈️ 良心云 亚太', ['liangxin.example.com']],
       ['✈️ 良心云', ['liangxin.example.com', 'hy2.example.com']],
     ] as [string, string[]][]) {
