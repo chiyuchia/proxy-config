@@ -469,6 +469,28 @@ proxy-groups:
       - "✈️ 吹雪云"
       - "✈️ 良心云"
 
+  - name: "💾 群晖"
+    x-substore:
+      members:
+        mode: append
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🏝️ 精品节点"
+      - "🇭🇰 香港节点"
+      - "🇺🇲 美国节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇼🇸 台湾节点"
+      - "🌍 其他节点"
+      - "✈️ oixCloud Fusion 亚太"
+      - "✈️ 吹雪云 亚太"
+      - "✈️ 良心云 亚太"
+      - "✈️ oixCloud Fusion"
+      - "✈️ 吹雪云"
+      - "✈️ 良心云"
+
   - name: "🐟 漏网之鱼"
     x-substore:
       members:
@@ -629,10 +651,10 @@ rule-providers:
     path: ./ruleset/local-area-network.yaml
     url: "https://cdn.jsdmirror.com/gh/ACL4SSR/ACL4SSR@master/Clash/Providers/LocalAreaNetwork.yaml"
 
-  unban:
+  synology:
     <<: *classical_yaml_provider
-    path: ./ruleset/unban.yaml
-    url: "https://cdn.jsdmirror.com/gh/ACL4SSR/ACL4SSR@master/Clash/Providers/UnBan.yaml"
+    path: ./ruleset/synology.yaml
+    url: "https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/classical/synology.yaml"
 
   china-domain:
     <<: *classical_yaml_provider
@@ -786,7 +808,7 @@ rules:
   - "RULE-SET,emby,📼 EMBY"
   - "RULE-SET,ai-suite-gemini,♊ Gemini"
   - "RULE-SET,local-area-network,🎯 全球直连"
-  - "RULE-SET,unban,🎯 全球直连"
+  - "RULE-SET,synology,💾 群晖"
   - "RULE-SET,china-domain,🎯 全球直连"
   - "RULE-SET,china-company-ip,🎯 全球直连"
   - "RULE-SET,download,🎯 全球直连"

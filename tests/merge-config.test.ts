@@ -483,6 +483,7 @@ test('live profiles share group definitions and menu order except for the Mihomo
     '🎮 游戏平台',
     '👛 Paypal',
     '💰 加密货币',
+    '💾 群晖',
     '🐟 漏网之鱼',
   ]) {
     const menu = groups.get(name)!.proxies!;
@@ -492,6 +493,26 @@ test('live profiles share group definitions and menu order except for the Mihomo
       hasDirectTail ? [...airportMenu, 'DIRECT'] : airportMenu,
       `${name}: airport menu order`,
     );
+  }
+  assert.equal(groups.get('💾 群晖')!.proxies![0], 'DIRECT');
+  const mihomoDns = mihomo.dns as { 'nameserver-policy': Record<string, string[]> };
+  assert.deepEqual(mihomoDns['nameserver-policy']['geosite:synology'], [
+    'https://doh.pub/dns-query',
+    'https://dns.alidns.com/dns-query',
+  ]);
+  for (const config of [mihomo, stash]) {
+    const ruleProviders = config['rule-providers'] as Record<string, { url?: string }>;
+    assert.equal(Object.hasOwn(ruleProviders, 'unban'), false);
+    assert.equal(
+      ruleProviders.synology?.url,
+      'https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/classical/synology.yaml',
+    );
+    assert.ok(!config.rules.some((rule) => rule.startsWith('RULE-SET,unban,')));
+    const synologyIndex = config.rules.indexOf('RULE-SET,synology,💾 群晖');
+    const chinaDomainIndex = config.rules.indexOf('RULE-SET,china-domain,🎯 全球直连');
+    assert.notEqual(synologyIndex, -1);
+    assert.notEqual(chinaDomainIndex, -1);
+    assert.ok(synologyIndex < chinaDomainIndex);
   }
   for (const config of [mihomo, stash]) {
     const allGroups = [...general];
@@ -676,7 +697,7 @@ test('all Mihomo menus and regions limit managed nodes to Fusion, IXP and CIA', 
     '🇯🇵 日本 SPECIAL',
   ];
   const menus = groups.filter((g) => g.use?.includes('oixCloud') && !g.name.startsWith('✈️ '));
-  assert.equal(menus.length, 26);
+  assert.equal(menus.length, 27);
   for (const group of menus) {
     const region = regions.get(group.name);
     assert.ok(group.filter?.includes(managedLines), group.name);

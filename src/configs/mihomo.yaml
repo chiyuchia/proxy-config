@@ -18,6 +18,9 @@ dns:
     "geosite:cn": # 只要是中国域名，就直接发给国内腾讯/阿里 DoH 解析 (极速直连)
       - "https://doh.pub/dns-query"
       - "https://dns.alidns.com/dns-query"
+    "geosite:synology": # 群晖默认直连，使用国内 DoH 解析以匹配国内 CDN 与 DDNS
+      - "https://doh.pub/dns-query"
+      - "https://dns.alidns.com/dns-query"
   nameserver: # 默认 DNS：解析非国内域名 (强制通过代理节点走，防污染)
     - "https://1.1.1.1/dns-query#🚀 节点选择"
     - "https://8.8.8.8/dns-query#🚀 节点选择"
@@ -119,6 +122,9 @@ proxy-groups:
     <<: *oix_menu
 
   - name: "💰 加密货币"
+    <<: *oix_menu
+
+  - name: "💾 群晖"
     <<: *oix_menu
 
   - name: "🐟 漏网之鱼"
