@@ -559,6 +559,25 @@ test('live profiles share group definitions and menu order except for the Mihomo
   }
 });
 
+test('both clients use custom_direct before Apple for App Store download dispatch', () => {
+  const source = fs.readFileSync(path.join(root, 'rules/custom_direct.yaml'), 'utf8');
+  const { payload } = parseYaml(source) as { payload: string[] };
+  const dispatch = 'DOMAIN,downloaddispatch.itunes.apple.com';
+  assert.ok(payload.includes(dispatch));
+
+  const configs = liveConfigs([{ name: '良心云 HK CT', type: 'vless' }]);
+  const overwrite = loadScript('dist/config-overwrite.js').main;
+  for (const client of clients) {
+    const { rules, 'proxy-groups': groups } = overwrite(configs[client]);
+    assert.ok(rules);
+    assert.ok(!rules.some((rule) => rule.startsWith(`${dispatch},`)), client);
+    const direct = rules.indexOf('RULE-SET,custom_direct,🎯 全球直连');
+    assert.ok(direct >= 0 && direct < rules.indexOf('RULE-SET,apple,🍎 Apple'), client);
+    const group = groups.find(({ name }) => name === '🎯 全球直连');
+    assert.equal(group?.proxies?.[0], 'DIRECT', client);
+  }
+});
+
 test('the same injected nodes produce matching group members in both live profiles', () => {
   const proxies = [
     { name: 'oixCloud Edge HK', type: 'vless' },

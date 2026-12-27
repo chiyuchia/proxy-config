@@ -9,3 +9,5 @@ payload:
   - "DOMAIN-SUFFIX,invite.linuxdo.org"
   # EMBY 反代域名
   - "DOMAIN,uhd.440115.xyz"
+  # 避免 App Store 下载调度请求经美国节点触发地区限制
+  - "DOMAIN,downloaddispatch.itunes.apple.com"
