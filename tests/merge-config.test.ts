@@ -559,16 +559,28 @@ test('live profiles share group definitions and menu order except for the Mihomo
   }
 });
 
-test('both clients use custom_direct before Apple for App Store download dispatch', () => {
+test('both clients use domestic DNS and custom_direct for App Store download dispatch', () => {
   const source = fs.readFileSync(path.join(root, 'rules/custom_direct.yaml'), 'utf8');
   const { payload } = parseYaml(source) as { payload: string[] };
-  const dispatch = 'DOMAIN,downloaddispatch.itunes.apple.com';
+  const host = 'downloaddispatch.itunes.apple.com';
+  const dispatch = `DOMAIN,${host}`;
   assert.ok(payload.includes(dispatch));
 
   const configs = liveConfigs([{ name: '良心云 HK CT', type: 'vless' }]);
   const overwrite = loadScript('dist/config-overwrite.js').main;
   for (const client of clients) {
-    const { rules, 'proxy-groups': groups } = overwrite(configs[client]);
+    const { dns, rules, 'proxy-groups': groups } = overwrite(configs[client]);
+    const { nameserver, 'nameserver-policy': policies } = dns as {
+      nameserver: string[];
+      'nameserver-policy': Record<string, string[]>;
+    };
+    const domestic = ['https://doh.pub/dns-query', 'https://dns.alidns.com/dns-query'];
+    if (client === 'mihomo') {
+      assert.deepEqual(policies[host], domestic);
+    } else {
+      assert.equal(policies[host], undefined);
+      assert.deepEqual(nameserver, domestic);
+    }
     assert.ok(rules);
     assert.ok(!rules.some((rule) => rule.startsWith(`${dispatch},`)), client);
     const direct = rules.indexOf('RULE-SET,custom_direct,🎯 全球直连');
